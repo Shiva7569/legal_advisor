@@ -5,11 +5,16 @@ from utils.extract_text import extract_text_from_file, extract_entities
 
 from models.summarizer import summarize_pdf
 from models.query_model import answer_query
-from utils.extract_text import extract_entities  # ✅ Corrected import
+
+# register draft blueprint
+from draft import bp as draft_bp
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'uploads'
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+# Register blueprints
+app.register_blueprint(draft_bp)
 
 # -------------------- ROUTES --------------------
 
@@ -25,9 +30,7 @@ def summarization_page():
 def query_page():
     return render_template('document_query.html')
 
-@app.route('/draft')
-def draft_page():
-    return render_template('draft.html')
+
 
 
 # ------------------ SUMMARIZATION ------------------

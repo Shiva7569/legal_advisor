@@ -1,10 +1,17 @@
-import fitz  # PyMuPDF
-from transformers import pipeline
 import re
 from datetime import datetime, timedelta
 
-# Load Hugging Face summarization model
-summarizer = pipeline("summarization", model="sshleifer/distilbart-cnn-12-6")
+# Optional heavy deps - provide fallback summarizer
+try:
+    import fitz  # PyMuPDF
+except Exception:
+    fitz = None
+
+try:
+    from transformers import pipeline
+    summarizer = pipeline("summarization", model="sshleifer/distilbart-cnn-12-6")
+except Exception:
+    summarizer = None
 
 def extract_parties(text):
     disclosing = ""
@@ -66,12 +73,14 @@ def calculate_compliance_score(risks):
 def summarize_pdf(pdf_path):
     text = ""
     try:
+        if fitz is None:
+            return "⚠️ PyMuPDF not available; cannot read PDF for summarization."
         doc = fitz.open(pdf_path)
         for page in doc:
             text += page.get_text()
         doc.close()
     except Exception as e:
-        return f"rror reading PDF: {str(e)}"
+        return f"Error reading PDF: {str(e)}"
 
     if not text.strip():
         return "⚠️ No text found in the document."
@@ -79,8 +88,11 @@ def summarize_pdf(pdf_path):
     short_text = text[:3000]
 
     try:
-        summary_result = summarizer(short_text, max_length=512, min_length=100, do_sample=False)
-        raw_summary = summary_result[0]['summary_text']
+        if summarizer is None:
+            raw_summary = f"[Stub summary] Document length: {len(text)} characters."
+        else:
+            summary_result = summarizer(short_text, max_length=512, min_length=100, do_sample=False)
+            raw_summary = summary_result[0]['summary_text']
 
         parties = extract_parties(text)
         dates = extract_dates(text)

@@ -1,10 +1,21 @@
-import fitz  # PyMuPDF
-from docx import Document
-from transformers import pipeline
 import os
 
-# Load Hugging Face Named Entity Recognition pipeline
-ner_pipeline = pipeline("ner", grouped_entities=True)
+# Optional heavy deps - provide fallbacks if unavailable
+try:
+    import fitz  # PyMuPDF
+except Exception:
+    fitz = None
+
+try:
+    from docx import Document
+except Exception:
+    Document = None
+
+try:
+    from transformers import pipeline
+    ner_pipeline = pipeline("ner", grouped_entities=True)
+except Exception:
+    ner_pipeline = None
 
 # ✅ Function 1: Extract text from PDF or DOCX
 def extract_text_from_file(file_path):
@@ -13,11 +24,15 @@ def extract_text_from_file(file_path):
 
     try:
         if ext == ".pdf":
+            if fitz is None:
+                return "", "PyMuPDF not installed; cannot read PDF."
             doc = fitz.open(file_path)
             for page in doc:
                 text += page.get_text()
             doc.close()
         elif ext == ".docx":
+            if Document is None:
+                return "", "python-docx not installed; cannot read DOCX."
             doc = Document(file_path)
             for para in doc.paragraphs:
                 text += para.text + "\n"
@@ -32,6 +47,8 @@ def extract_text_from_file(file_path):
 def extract_entities(filepath):
     try:
         # Extract text from PDF
+        if fitz is None:
+            return "⚠️ PyMuPDF not installed; cannot read PDF."
         doc = fitz.open(filepath)
         text = ""
         for page in doc:
@@ -48,7 +65,12 @@ def extract_entities(filepath):
 
     # Run NER
     try:
-        entities = ner_pipeline(text)
+        if ner_pipeline is None:
+            # Simple fallback: return basic capitalized words as PERSON/ORG
+            words = set([w.strip(".,") for w in text.split() if w.istitle()][:50])
+            entities = [{"entity_group": "MISC", "word": w} for w in words]
+        else:
+            entities = ner_pipeline(text)
     except Exception as e:
         return f"⚠️ Named Entity Recognition failed: {str(e)}"
 
