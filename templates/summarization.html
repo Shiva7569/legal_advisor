@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Summarization | Legal-E</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"/>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    * {
+      scrollbar-width: thin;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #FFFAEB 0%, #FFF8D8 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .nav-link {
+      transition: all 0.3s ease;
+      border-bottom: 2px solid transparent;
+    }
+    
+    .nav-link:hover {
+      color: #92400e;
+      border-bottom-color: #92400e;
+    }
+    
+    .button-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+    
+    .button-primary:hover {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(217, 119, 6, 0.3);
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+    
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+    
+    .file-box {
+      border: 3px dashed #fbbf24;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fffaeb 0%, #fff9dd 100%);
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .file-box:hover {
+      background: linear-gradient(135deg, #fff9dd 0%, #fff8d6 100%);
+      border-color: #f59e0b;
+    }
+    
+    .file-box.active {
+      border-color: #10b981;
+      background-color: #f0fdf4;
+    }
+    
+    .file-box input[type="file"] {
+      display: none;
+    }
+    
+    .browse-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+      padding: 0.75rem 2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .browse-btn:hover {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      transform: scale(1.05);
+    }
+    
+    .summary-section {
+      border-left: 4px solid #f59e0b;
+      background: linear-gradient(135deg, #fffaf0 0%, #fff8f0 100%);
+      padding: 1.5rem;
+      margin: 1rem 0;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+    
+    .summary-section:hover {
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+    }
+    
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 1rem;
+      background: white;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #1f2937;
+      user-select: none;
+      transition: all 0.3s ease;
+    }
+    
+    .section-header:hover {
+      background: #f9fafb;
+      transform: translateX(4px);
+    }
+    
+    .section-header.active {
+      color: #f59e0b;
+      background: #fffbf0;
+    }
+    
+    .section-content {
+      display: none;
+      padding: 1rem;
+      background: white;
+      border-radius: 8px;
+      line-height: 1.6;
+      color: #4b5563;
+      animation: slideDown 0.3s ease;
+    }
+    
+    .section-content.active {
+      display: block;
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .document-header {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 16px rgba(217, 119, 6, 0.3);
+    }
+    
+    .document-type {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    
+    .document-description {
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+    
+    .compliance-badge {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0.5rem 0;
+    }
+    
+    .compliance-excellent {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+    
+    .compliance-good {
+      background-color: #bfdbfe;
+      color: #1e40af;
+    }
+    
+    .compliance-fair {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    
+    .compliance-poor {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .risk-item {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      background: #fef3c7;
+      border-left: 3px solid #f59e0b;
+      border-radius: 4px;
+      color: #92400e;
+    }
+    
+    .risk-icon {
+      margin-right: 0.75rem;
+      font-weight: bold;
+    }
+    
+    .obligation-item {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      background: #dbeafe;
+      border-left: 3px solid #3b82f6;
+      border-radius: 4px;
+      color: #1e40af;
+    }
+    
+    .obligation-icon {
+      margin-right: 0.75rem;
+      font-weight: bold;
+    }
+    
+    .party-item, .date-item {
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      background: #f3f4f6;
+      border-left: 3px solid #6b7280;
+      border-radius: 4px;
+      color: #374151;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .action-btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      flex: 1;
+      min-width: 150px;
+    }
+    
+    .btn-edit {
+      background: #3b82f6;
+      color: white;
+    }
+    
+    .btn-edit:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+    }
+    
+    .btn-export {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-export:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+    
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      color: #4b5563;
+      font-weight: 600;
+    }
+    
+    .spinner {
+      border: 3px solid #f3f4f6;
+      border-top: 3px solid #f59e0b;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #9ca3af;
+    }
+    
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+    
+    .error-box {
+      background-color: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+    
+    .success-badge {
+      background-color: #d1fae5;
+      color: #065f46;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-top: 0.5rem;
+    }
+    
+    .icon-button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.25rem;
+      color: inherit;
+      transition: transform 0.3s ease;
+    }
+    
+    .icon-button:hover {
+      transform: rotate(90deg);
+    }
+    
+    .chevron {
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+    
+    .chevron.active {
+      transform: rotate(180deg);
+    }
+
+    @media (max-width: 768px) {
+      .flex.flex-col.lg\\:flex-row {
+        flex-direction: column;
+      }
+      
+      .document-type {
+        font-size: 1.5rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .action-btn {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Navigation -->
+  <nav class="flex justify-between items-center px-8 py-5 bg-white shadow-md sticky top-0 z-50">
+    <h1 class="text-2xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">Legal-E</h1>
+    <ul class="flex space-x-8 text-base font-medium text-gray-700">
+      <li><a class="nav-link" href="/">Home</a></li>
+      <li><a class="nav-link font-bold text-amber-600" href="/summarization">Summarization</a></li>
+      <li><a class="nav-link" href="/document_query">Document Query</a></li>
+      <li><a class="nav-link" href="http://192.168.137.193:5002/dashboard">Draft</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="py-8 px-4 max-w-6xl mx-auto">
+    <!-- Header Section -->
+    <div class="mb-8">
+      <h2 class="text-4xl font-extrabold text-gray-800 mb-2">📋 Legal Document Summarizer</h2>
+      <h3 class="text-xl font-semibold text-amber-600 mb-4">Professional AI-Powered Analysis</h3>
+      <p class="text-gray-600 text-lg">Upload a legal document (PDF or DOCX) to get an intelligent, structured summary with key insights, risks, and obligations.</p>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- Upload Section -->
+      <div class="lg:w-1/3">
+        <div class="card p-8">
+          <h3 class="text-xl font-bold text-gray-700 mb-6">📁 Upload Document</h3>
+          <form id="upload-form">
+            <div class="file-box mb-6" id="file-box">
+              <label for="file" class="browse-btn">📤 Choose File</label>
+              <input type="file" name="file" id="file" accept=".pdf,.docx" required>
+              <p id="file-name" class="mt-4 font-semibold text-yellow-900">No file selected</p>
+              <p class="text-gray-500 mt-2 text-sm">PDF or DOCX format</p>
+            </div>
+            <button type="submit" class="button-primary text-white px-6 py-3 rounded-lg w-full text-base font-semibold">
+              ⚡ Analyze & Summarize
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div class="lg:w-2/3">
+        <div class="card p-8">
+          <h3 class="text-xl font-bold text-gray-700 mb-6">📊 Summary Report</h3>
+          <div id="results-container">
+            <div class="empty-state">
+              <div class="empty-state-icon">📄</div>
+              <p class="text-lg">Upload a document to view the summary here</p>
+              <p class="text-sm mt-2">The analysis will appear in this section</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById('file');
+    const fileNameDisplay = document.getElementById('file-name');
+    const fileBox = document.getElementById('file-box');
+    const form = document.getElementById('upload-form');
+    const resultsContainer = document.getElementById('results-container');
+
+    // Update file name on selection
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (file) {
+        fileNameDisplay.innerText = `✓ Selected: ${file.name}`;
+        fileBox.classList.add('active');
+      }
+    });
+
+    // Handle form submission
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const file = fileInput.files[0];
+      if (!file) {
+        showError('Please select a file to analyze');
+        return;
+      }
+
+      // Show loading state
+      showLoading();
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const response = await fetch('/upload', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          displaySummary(data);
+        } else {
+          showError(data.error || 'Failed to analyze document');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        showError('Failed to connect to the server');
+      }
+    });
+
+    function showLoading() {
+      resultsContainer.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <span>Analyzing your document...</span>
+        </div>
+      `;
+    }
+
+    function showError(message) {
+      resultsContainer.innerHTML = `
+        <div class="error-box">
+          <div class="font-bold">⚠️ Error</div>
+          <div>${message}</div>
+        </div>
+      `;
+    }
+
+    function getComplianceBadgeClass(score) {
+      if (score >= 85) return 'compliance-excellent';
+      if (score >= 70) return 'compliance-good';
+      if (score >= 50) return 'compliance-fair';
+      return 'compliance-poor';
+    }
+
+    function getComplianceLabel(score) {
+      if (score >= 85) return '✓ Excellent';
+      if (score >= 70) return '✓ Good';
+      if (score >= 50) return '⚠ Fair';
+      return '✗ Poor';
+    }
+
+    function displaySummary(data) {
+      const {
+        document_type,
+        description,
+        executive_summary,
+        parties,
+        dates,
+        key_obligations,
+        critical_risks,
+        compliance_score,
+        full_summary
+      } = data;
+
+      const html = `
+        <div class="space-y-4">
+          <!-- Document Header -->
+          <div class="document-header">
+            <div class="document-type">${document_type}</div>
+            <div class="document-description">${description}</div>
+            <div class="compliance-badge ${getComplianceBadgeClass(compliance_score)}">
+              Compliance Score: ${compliance_score}/100 (${getComplianceLabel(compliance_score)})
+            </div>
+          </div>
+
+          <!-- Executive Summary Section -->
+          <div class="summary-section">
+            <div class="section-header" onclick="toggleSection(this)">
+              <div class="flex items-center">
+                <span class="chevron active">▼</span>
+                <span class="ml-2">📝 Executive Summary</span>
+              </div>
+            </div>
+            <div class="section-content active">
+              <p class="text-gray-700 leading-relaxed">${executive_summary}</p>
+            </div>
+          </div>
+
+          <!-- Parties Section -->
+          <div class="summary-section">
+            <div class="section-header" onclick="toggleSection(this)">
+              <div class="flex items-center">
+                <span class="chevron active">▼</span>
+                <span class="ml-2">👥 Parties Involved</span>
+              </div>
+            </div>
+            <div class="section-content active">
+              ${parties.split('<br>').map(p => p.trim() ? `<div class="party-item">${p}</div>` : '').join('')}
+            </div>
+          </div>
+
+          <!-- Important Dates Section -->
+          <div class="summary-section">
+            <div class="section-header" onclick="toggleSection(this)">
+              <div class="flex items-center">
+                <span class="chevron active">▼</span>
+                <span class="ml-2">📅 Important Dates</span>
+              </div>
+            </div>
+            <div class="section-content active">
+              ${dates.split('<br>').map(d => d.trim() ? `<div class="date-item">${d}</div>` : '').join('')}
+            </div>
+          </div>
+
+          <!-- Key Obligations Section -->
+          <div class="summary-section">
+            <div class="section-header" onclick="toggleSection(this)">
+              <div class="flex items-center">
+                <span class="chevron active">▼</span>
+                <span class="ml-2">⚖️ Key Obligations (${key_obligations.length})</span>
+              </div>
+            </div>
+            <div class="section-content active">
+              ${key_obligations.map(ob => `<div class="obligation-item"><span class="obligation-icon">✓</span><span>${ob}</span></div>`).join('')}
+            </div>
+          </div>
+
+          <!-- Critical Risks Section -->
+          <div class="summary-section">
+            <div class="section-header" onclick="toggleSection(this)">
+              <div class="flex items-center">
+                <span class="chevron active">▼</span>
+                <span class="ml-2">⚠️ Critical Risks (${critical_risks.length})</span>
+              </div>
+            </div>
+            <div class="section-content active">
+              ${critical_risks.length === 1 && critical_risks[0] === "No critical risks detected" 
+                ? `<div class="success-badge">✓ No critical risks found - Document appears well-structured</div>` 
+                : critical_risks.map(risk => `<div class="risk-item"><span class="risk-icon">⚠</span><span>${risk}</span></div>`).join('')}
+            </div>
+          </div>
+
+          <!-- Full Summary Section -->
+          <div class="summary-section">
+            <div class="section-header" onclick="toggleSection(this)">
+              <div class="flex items-center">
+                <span class="chevron active">▼</span>
+                <span class="ml-2">📎 Full Analysis</span>
+              </div>
+            </div>
+            <div class="section-content active">
+              <div class="bg-gray-50 p-4 rounded-lg whitespace-pre-wrap text-sm text-gray-700 max-h-96 overflow-y-auto">
+                ${full_summary}
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons mt-6">
+            <button class="action-btn btn-edit" onclick="editSummary()">✏️ Edit Summary</button>
+            <button class="action-btn btn-export" onclick="exportSummary()">💾 Export Report</button>
+          </div>
+        </div>
+      `;
+
+      resultsContainer.innerHTML = html;
+    }
+
+    function toggleSection(header) {
+      header.classList.toggle('active');
+      const chevron = header.querySelector('.chevron');
+      chevron.classList.toggle('active');
+      const content = header.nextElementSibling;
+      if (content && content.classList.contains('section-content')) {
+        content.classList.toggle('active');
+      }
+    }
+
+    function editSummary() {
+      alert('Edit functionality coming soon!');
+    }
+
+    function exportSummary() {
+      const content = document.getElementById('results-container').innerText;
+      const element = document.createElement('a');
+      element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+      element.setAttribute('download', 'legal_summary_' + new Date().toISOString().split('T')[0] + '.txt');
+      element.style.display = 'none';
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    }
+  </script>
+</body>
+</html>

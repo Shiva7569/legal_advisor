@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contract Drafting | Legal-E</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #92400e;
+      --primary-dark: #78350f;
+      --secondary: #facc15;
+      --bg: #e7e3c2;
+      --surface: #fff2b2;
+      --surface-soft: #fff8d8;
+      --card-bg: #ffffff;
+    }
+    body {
+      background: linear-gradient(to bottom right, #fffbea, #fceabb);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* NAV */
+    nav { background: #fef3c7; border-bottom: 1px solid #e5c87a; padding: 1rem 2.5rem; display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { display: flex; align-items: center; gap: 0.6rem; font-size: 1.4rem; font-weight: 700; color: #1a1a1a; }
+    .nav-logo span { color: var(--primary); }
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav ul a { color: #444; font-weight: 500; text-decoration: none; transition: color 0.2s; }
+    nav ul a:hover, nav ul a.active { color: var(--primary); }
+
+    /* PAGE TITLE */
+    .page-header { text-align: center; padding: 3rem 1rem 1.5rem; }
+    .page-header h1 { font-size: 2.2rem; font-weight: 800; color: var(--primary); }
+    .page-header p { color: #666; margin-top: 0.5rem; font-size: 1rem; }
+
+    /* STEP INDICATOR */
+    .steps { display: flex; justify-content: center; gap: 0; margin: 1.5rem auto 2.5rem; max-width: 560px; }
+    .step { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; color: #aaa; }
+    .step-num { width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid #ccc; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; background: white; transition: all 0.3s; }
+    .step.active .step-num { background: var(--primary); border-color: var(--primary); color: white; }
+    .step.active { color: var(--primary); }
+    .step.done .step-num { background: #22c55e; border-color: #22c55e; color: white; }
+    .step-line { flex: 1; height: 2px; background: #ddd; max-width: 80px; }
+
+    /* CARDS GRID */
+    .cards-section { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+    .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    @media (max-width: 768px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .cards-grid { grid-template-columns: 1fr; } }
+
+    .agreement-card { background: var(--card-bg); border: 2px solid #e5e7eb; border-radius: 12px; padding: 1.5rem 1.2rem; cursor: pointer; transition: all 0.25s; text-align: center; }
+    .agreement-card:hover { border-color: var(--secondary); box-shadow: 0 6px 20px rgba(146,64,14,0.15); transform: translateY(-2px); }
+    .agreement-card.selected { border-color: var(--primary); background: var(--surface-soft); box-shadow: 0 6px 20px rgba(146,64,14,0.2); }
+    .card-icon { font-size: 2rem; margin-bottom: 0.6rem; }
+    .card-title { font-weight: 700; color: #1a1a1a; font-size: 0.95rem; }
+    .card-sub { font-size: 0.78rem; color: #888; margin-top: 0.25rem; }
+
+    /* FORM SECTION */
+    .form-section { max-width: 700px; margin: 0 auto 3rem; padding: 0 1.5rem; display: none; }
+    .form-card { background: white; border-radius: 14px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 2rem 2.5rem; }
+    .form-title { font-size: 1.3rem; font-weight: 700; color: var(--primary); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .field-full { grid-column: 1 / -1; }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: #555; }
+    .form-group input, .form-group select, .form-group textarea {
+      border: 2px solid #e5e7eb; border-radius: 8px; padding: 0.6rem 0.8rem;
+      font-size: 0.9rem; color: #222; background: #fafafa; transition: border 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--secondary); background: white;
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .form-actions { display: flex; gap: 1rem; margin-top: 1.5rem; align-items: center; }
+    .btn-generate { background: var(--primary); color: white; font-weight: 700; padding: 0.7rem 2rem; border-radius: 8px; border: none; cursor: pointer; font-size: 0.95rem; transition: background 0.2s; }
+    .btn-generate:hover { background: var(--primary-dark); }
+    .btn-generate:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-back { background: none; border: 2px solid #ccc; color: #666; font-weight: 600; padding: 0.7rem 1.5rem; border-radius: 8px; cursor: pointer; font-size: 0.95rem; transition: all 0.2s; }
+    .btn-back:hover { border-color: #999; color: #333; }
+
+    /* SPINNER */
+    .spinner-wrap { display: none; align-items: center; gap: 0.75rem; color: #888; font-size: 0.9rem; }
+    .spinner { width: 1.4rem; height: 1.4rem; border: 3px solid #eee; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* RESULT SECTION */
+    .result-section { max-width: 860px; margin: 0 auto 4rem; padding: 0 1.5rem; display: none; }
+    .result-card { background: white; border-radius: 14px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); overflow: hidden; }
+    .result-header { background: var(--surface); border-bottom: 1px solid #e5c87a; padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; gap: 1rem; }
+    .result-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+    .download-btns { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .btn-download { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.2rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-docx { background: var(--primary); color: white; }
+    .btn-docx:hover { background: var(--primary-dark); }
+    .btn-pdf { background: #a16207; color: white; }
+    .btn-pdf:hover { background: #854d0e; }
+    .btn-new { background: #78716c; color: white; }
+    .btn-new:hover { background: #57534e; }
+    .draft-preview { padding: 2rem; max-height: 520px; overflow-y: auto; }
+    .draft-text { white-space: pre-wrap; font-family: "Courier New", monospace; font-size: 0.88rem; line-height: 1.7; color: #222; }
+
+    /* ALERT */
+    .alert { padding: 0.9rem 1.2rem; border-radius: 8px; font-size: 0.9rem; margin-top: 1rem; }
+    .alert-error { background: #fee2e2; border: 1px solid #fca5a5; color: #7f1d1d; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">⚖ Legal<span>-E</span></div>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/summarization">Summarisation</a></li>
+      <li><a href="/document_query">Document Query</a></li>
+      <li><a href="/draft" class="active">Draft</a></li>
+    </ul>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <h1>Contract Drafting Studio</h1>
+    <h2 style="font-size: 1.25rem; font-weight: 600; color: #d97706; margin-bottom: 0.5rem;">Contract Drafting</h2>
+    <p>Choose an agreement type, fill in the details, and download your professional contract.</p>
+  </div>
+
+  <!-- STEP INDICATOR -->
+  <div class="steps" id="steps-bar">
+    <div class="step active" id="step1"><div class="step-num">1</div><span>Select Type</span></div>
+    <div class="step-line"></div>
+    <div class="step" id="step2"><div class="step-num">2</div><span>Fill Details</span></div>
+    <div class="step-line"></div>
+    <div class="step" id="step3"><div class="step-num">3</div><span>Download</span></div>
+  </div>
+
+  <!-- STEP 1: AGREEMENT CARDS -->
+  <div class="cards-section" id="cards-section">
+    <div class="cards-grid">
+      <div class="agreement-card" data-type="nda" onclick="selectAgreement(this)">
+        <div class="card-icon">🔒</div>
+        <div class="card-title">Non-Disclosure Agreement</div>
+        <div class="card-sub">Confidentiality & Information Protection</div>
+      </div>
+      <div class="agreement-card" data-type="employment" onclick="selectAgreement(this)">
+        <div class="card-icon">💼</div>
+        <div class="card-title">Employment Agreement</div>
+        <div class="card-sub">Employment Terms & Conditions</div>
+      </div>
+      <div class="agreement-card" data-type="service" onclick="selectAgreement(this)">
+        <div class="card-icon">🤝</div>
+        <div class="card-title">Service Agreement</div>
+        <div class="card-sub">Service Delivery & Payment Terms</div>
+      </div>
+      <div class="agreement-card" data-type="partnership" onclick="selectAgreement(this)">
+        <div class="card-icon">🏢</div>
+        <div class="card-title">Partnership Agreement</div>
+        <div class="card-sub">Business Partnership & Equity</div>
+      </div>
+      <div class="agreement-card" data-type="lease" onclick="selectAgreement(this)">
+        <div class="card-icon">🏠</div>
+        <div class="card-title">Lease Agreement</div>
+        <div class="card-sub">Property Rental & Tenancy</div>
+      </div>
+      <div class="agreement-card" data-type="purchase" onclick="selectAgreement(this)">
+        <div class="card-icon">🛒</div>
+        <div class="card-title">Purchase Agreement</div>
+        <div class="card-sub">Goods & Property Purchase</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: DYNAMIC FORM -->
+  <div class="form-section" id="form-section">
+    <div class="form-card">
+      <div class="form-title" id="form-title">📝 Agreement Details</div>
+      <div id="dynamic-form-fields"></div>
+      <div id="form-error"></div>
+      <div class="form-actions">
+        <button class="btn-back" onclick="goBack()">← Back</button>
+        <button class="btn-generate" id="generate-btn" onclick="generateDraft()">Generate Agreement</button>
+        <div class="spinner-wrap" id="spinner"><div class="spinner"></div><span>Generating...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: RESULT -->
+  <div class="result-section" id="result-section">
+    <div class="result-card">
+      <div class="result-header">
+        <div class="result-title" id="result-title">📄 Generated Agreement</div>
+        <div class="download-btns">
+          <button class="btn-download btn-docx" onclick="downloadDraft('docx')">⬇ Download DOCX</button>
+          <button class="btn-download btn-pdf"  onclick="downloadDraft('pdf')">⬇ Download PDF</button>
+          <button class="btn-download btn-new"  onclick="startOver()">+ New Draft</button>
+        </div>
+      </div>
+      <div class="draft-preview">
+        <pre class="draft-text" id="draft-output"></pre>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ── Form definitions per agreement type ──────────────────────────────────────
+  const FORMS = {
+    nda: {
+      title: "🔒 Non-Disclosure Agreement",
+      fields: [
+        { id:"disclosing_party", label:"Disclosing Party Name", type:"text", placeholder:"e.g. Acme Corp", full:false },
+        { id:"receiving_party",  label:"Receiving Party Name",  type:"text", placeholder:"e.g. John Doe",  full:false },
+        { id:"effective_date",   label:"Effective Date",        type:"date", full:false },
+        { id:"duration",         label:"Duration",              type:"text", placeholder:"e.g. 2 years",   full:false },
+        { id:"jurisdiction",     label:"Governing Jurisdiction",type:"text", placeholder:"e.g. State of California", full:false },
+        { id:"purpose",          label:"Purpose of Disclosure", type:"text", placeholder:"e.g. evaluation of a potential business partnership", full:false },
+        { id:"confidential_info",label:"Description of Confidential Information", type:"textarea", placeholder:"e.g. financial data, business plans, technical specifications...", full:true },
+      ]
+    },
+    employment: {
+      title: "💼 Employment Agreement",
+      fields: [
+        { id:"employer_name",    label:"Employer / Company Name", type:"text",   placeholder:"e.g. Tech Solutions Ltd",  full:false },
+        { id:"employee_name",    label:"Employee Full Name",      type:"text",   placeholder:"e.g. Jane Smith",          full:false },
+        { id:"position",         label:"Job Title / Position",    type:"text",   placeholder:"e.g. Software Engineer",   full:false },
+        { id:"start_date",       label:"Agreement Date",          type:"date",   full:false },
+        { id:"employment_type",  label:"Employment Type",         type:"select", options:["Full-time","Part-time","Contract","Internship"], full:false },
+        { id:"salary",           label:"Annual CTC (INR)",        type:"text",   placeholder:"e.g. 1200000",             full:false },
+        { id:"work_hours",       label:"Work Hours Per Day",      type:"number", min:1, max:24, step:1, placeholder:"e.g. 8", full:false },
+        { id:"jurisdiction",     label:"Governing Jurisdiction",  type:"text",   placeholder:"e.g. Bengaluru, Karnataka, India", full:false },
+        { id:"employer_address", label:"Employer Registered Address", type:"text", placeholder:"e.g. MG Road, Bengaluru", full:false },
+        { id:"employee_address", label:"Employee Residential Address", type:"text", placeholder:"e.g. Whitefield, Bengaluru", full:false },
+        { id:"employer_representative", label:"Employer Authorized Representative", type:"text", placeholder:"e.g. Rahul Sharma, HR Head", full:false },
+        { id:"employee_parent_name", label:"Employee Parent Name", type:"text", placeholder:"e.g. Suresh Kumar", full:false },
+        { id:"employment_place", label:"Place of Execution", type:"text", placeholder:"e.g. Bengaluru", full:false },
+        { id:"notice_period_days", label:"Notice Period (Days)", type:"number", min:1, max:365, step:1, placeholder:"e.g. 30", full:false },
+        { id:"probation_days", label:"Probation Period (Days)", type:"number", min:1, max:365, step:1, placeholder:"e.g. 90", full:false },
+        { id:"vacation_days", label:"Annual Leave (Days)", type:"number", min:0, max:365, step:1, placeholder:"e.g. 24", full:false },
+        { id:"benefits",         label:"Benefits & Perks",        type:"textarea",placeholder:"e.g. Medical insurance, gratuity, PF, paid leave", full:true },
+        { id:"additional_terms", label:"Additional Terms", type:"textarea", placeholder:"Optional additional contractual terms", full:true, required:false },
+      ]
+    },
+    service: {
+      title: "🤝 Service Agreement",
+      fields: [
+        { id:"provider_name",    label:"Service Provider Name",   type:"text", placeholder:"e.g. Creative Agency LLC",     full:false },
+        { id:"client_name",      label:"Client Name",             type:"text", placeholder:"e.g. Global Enterprises Inc",  full:false },
+        { id:"start_date",       label:"Service Start Date",      type:"date", full:false },
+        { id:"end_date",         label:"Service End Date",        type:"date", full:false },
+        { id:"payment_amount",   label:"Total Payment Amount",    type:"text", placeholder:"e.g. $5,000",                  full:false },
+        { id:"payment_schedule", label:"Payment Schedule",        type:"select", options:["Monthly","Quarterly","Upfront","Upon Completion","Milestone-based"], full:false },
+        { id:"jurisdiction",     label:"Governing Jurisdiction",  type:"text", placeholder:"e.g. State of Texas",         full:false },
+        { id:"service_description", label:"Description of Services", type:"textarea", placeholder:"e.g. Website design, development, and 3 months of post-launch support", full:true },
+      ]
+    },
+    partnership: {
+      title: "🏢 Partnership Agreement",
+      fields: [
+        { id:"partner1_name",    label:"Partner 1 Full Name",         type:"text", placeholder:"e.g. Alice Johnson",       full:false },
+        { id:"partner2_name",    label:"Partner 2 Full Name",         type:"text", placeholder:"e.g. Bob Williams",        full:false },
+        { id:"business_name",    label:"Business / Partnership Name", type:"text", placeholder:"e.g. AW Ventures",        full:false },
+        { id:"duration",         label:"Partnership Duration",        type:"text", placeholder:"e.g. 5 years",             full:false },
+        { id:"capital_partner1", label:"Capital Contribution (Partner 1)", type:"text", placeholder:"e.g. $50,000 cash",  full:false },
+        { id:"capital_partner2", label:"Capital Contribution (Partner 2)", type:"text", placeholder:"e.g. $50,000 equipment", full:false },
+        { id:"profit_split",     label:"Profit / Loss Split",         type:"text", placeholder:"e.g. 50/50 or 60/40",     full:false },
+        { id:"jurisdiction",     label:"Governing Jurisdiction",      type:"text", placeholder:"e.g. State of Delaware",  full:false },
+        { id:"business_purpose", label:"Business Purpose",            type:"textarea", placeholder:"e.g. Software development consulting and IT staffing services", full:true },
+      ]
+    },
+    lease: {
+      title: "🏠 Lease Agreement",
+      fields: [
+        { id:"landlord_name",    label:"Landlord Full Name",    type:"text", placeholder:"e.g. Michael Brown",            full:false },
+        { id:"tenant_name",      label:"Tenant Full Name",      type:"text", placeholder:"e.g. Sarah Davis",             full:false },
+        { id:"monthly_rent",     label:"Monthly Rent",          type:"text", placeholder:"e.g. $1,500",                  full:false },
+        { id:"security_deposit", label:"Security Deposit",      type:"text", placeholder:"e.g. $3,000",                  full:false },
+        { id:"lease_start",      label:"Lease Start Date",      type:"date", full:false },
+        { id:"lease_end",        label:"Lease End Date",        type:"date", full:false },
+        { id:"jurisdiction",     label:"Governing Jurisdiction",type:"text", placeholder:"e.g. State of Florida",        full:false },
+        { id:"property_address", label:"Property Address",      type:"textarea", placeholder:"e.g. 123 Main Street, Apt 4B, Miami, FL 33101", full:true },
+      ]
+    },
+    purchase: {
+      title: "🛒 Purchase Agreement",
+      fields: [
+        { id:"seller_name",      label:"Seller Full Name / Company", type:"text", placeholder:"e.g. XYZ Electronics Ltd",  full:false },
+        { id:"buyer_name",       label:"Buyer Full Name / Company",  type:"text", placeholder:"e.g. David Clark",          full:false },
+        { id:"purchase_price",   label:"Purchase Price",             type:"text", placeholder:"e.g. $25,000",              full:false },
+        { id:"delivery_date",    label:"Delivery Date",              type:"date", full:false },
+        { id:"payment_terms",    label:"Payment Terms",              type:"text", placeholder:"e.g. 50% upfront, 50% on delivery", full:false },
+        { id:"jurisdiction",     label:"Governing Jurisdiction",     type:"text", placeholder:"e.g. State of Illinois",    full:false },
+        { id:"item_description", label:"Description of Item / Property", type:"textarea", placeholder:"e.g. 2021 Honda Civic, VIN: 1HGCV1F30MA123456, Color: White", full:true },
+      ]
+    }
+  };
+
+  let selectedType = null;
+  let generatedDraft = null;
+
+  // ── Step 1: Select agreement ──────────────────────────────────────────────────
+  function selectAgreement(card) {
+    document.querySelectorAll('.agreement-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedType = card.dataset.type;
+    renderForm(selectedType);
+    document.getElementById('cards-section').style.display = 'none';
+    document.getElementById('form-section').style.display = 'block';
+    document.getElementById('result-section').style.display = 'none';
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Render dynamic form ───────────────────────────────────────────────────────
+  function renderForm(type) {
+    const config = FORMS[type];
+    document.getElementById('form-title').textContent = config.title;
+    const container = document.getElementById('dynamic-form-fields');
+    container.innerHTML = `<div class="form-grid">` +
+      config.fields.map(f => {
+        const fullClass = f.full ? 'field-full' : '';
+        const requiredAttr = f.required === false ? '' : ' required';
+        let input = '';
+        if (f.type === 'textarea') {
+          input = `<textarea id="${f.id}" name="${f.id}" placeholder="${f.placeholder || ''}"${requiredAttr}></textarea>`;
+        } else if (f.type === 'select') {
+          const opts = f.options.map(o => `<option value="${o}">${o}</option>`).join('');
+          input = `<select id="${f.id}" name="${f.id}"${requiredAttr}>${opts}</select>`;
+        } else {
+          const minAttr = f.min !== undefined ? ` min="${f.min}"` : '';
+          const maxAttr = f.max !== undefined ? ` max="${f.max}"` : '';
+          const stepAttr = f.step !== undefined ? ` step="${f.step}"` : '';
+          input = `<input type="${f.type}" id="${f.id}" name="${f.id}" placeholder="${f.placeholder || ''}"${minAttr}${maxAttr}${stepAttr}${requiredAttr}>`;
+        }
+        return `<div class="form-group ${fullClass}"><label for="${f.id}">${f.label}</label>${input}</div>`;
+      }).join('') +
+    `</div>`;
+  }
+
+  // ── Go back to card selection ────────────────────────────────────────────────
+  function goBack() {
+    document.getElementById('form-section').style.display = 'none';
+    document.getElementById('result-section').style.display = 'none';
+    document.getElementById('cards-section').style.display = 'block';
+    document.getElementById('form-error').innerHTML = '';
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function startOver() {
+    generatedDraft = null;
+    document.getElementById('result-section').style.display = 'none';
+    document.getElementById('cards-section').style.display = 'block';
+    document.getElementById('draft-output').textContent = '';
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Step 2: Generate draft ────────────────────────────────────────────────────
+  async function generateDraft() {
+    const config = FORMS[selectedType];
+    if (!config) {
+      showFormError('Please choose an agreement type first.');
+      return;
+    }
+
+    const missingLabels = [];
+    const fields = {};
+    config.fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      if (!el) return;
+      fields[f.id] = el.value.trim();
+      if (f.required !== false && !fields[f.id]) missingLabels.push(f.label);
+    });
+
+    if (missingLabels.length > 0) {
+      showFormError('Please fill all required fields: ' + missingLabels.join(', '));
+      return;
+    }
+
+    if (selectedType === 'employment') {
+      const rawHours = (fields.work_hours || '').trim();
+      const hours = Number(rawHours);
+      if (!Number.isInteger(hours) || hours < 1 || hours > 24) {
+        showFormError('Work Hours Per Day must be a whole number between 1 and 24.');
+        return;
+      }
+    }
+
+    document.getElementById('form-error').innerHTML = '';
+    document.getElementById('generate-btn').disabled = true;
+    document.getElementById('spinner').style.display = 'flex';
+
+    try {
+      const res = await fetch('/generate_draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ agreement_type: selectedType, fields })
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        if (data.missing_fields && Array.isArray(data.missing_fields)) {
+          showFormError((data.error || 'Please fill all required fields.') + ' Missing: ' + data.missing_fields.join(', '));
+        } else {
+          showFormError(data.error || 'Failed to generate draft.');
+        }
+        return;
+      }
+      generatedDraft = data.draft;
+      document.getElementById('draft-output').textContent = generatedDraft;
+      document.getElementById('result-title').textContent = '📄 ' + FORMS[selectedType].title.replace(/^[^ ]+ /, '');
+      document.getElementById('form-section').style.display = 'none';
+      document.getElementById('result-section').style.display = 'block';
+      setStep(3);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      showFormError('Network error. Please try again.');
+    } finally {
+      document.getElementById('generate-btn').disabled = false;
+      document.getElementById('spinner').style.display = 'none';
+    }
+  }
+
+  // ── Step 3: Download ──────────────────────────────────────────────────────────
+  async function downloadDraft(format) {
+    if (!generatedDraft) return;
+    const btn = format === 'pdf' ? document.querySelector('.btn-pdf') : document.querySelector('.btn-docx');
+    const origText = btn.textContent;
+    btn.textContent = 'Preparing...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/download_draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ draft_text: generatedDraft, format, agreement_type: selectedType })
+      });
+      if (!res.ok) { alert('Download failed. Please try again.'); return; }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${selectedType}_agreement.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert('Download error. Please try again.');
+    } finally {
+      btn.textContent = origText;
+      btn.disabled = false;
+    }
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────────
+  function showFormError(msg) {
+    document.getElementById('form-error').innerHTML =
+      `<div class="alert alert-error">${msg}</div>`;
+  }
+
+  function setStep(n) {
+    [1, 2, 3].forEach(i => {
+      const el = document.getElementById('step' + i);
+      el.classList.remove('active', 'done');
+      if (i < n) el.classList.add('done');
+      else if (i === n) el.classList.add('active');
+    });
+  }
+</script>
+</body>
+</html>
+
