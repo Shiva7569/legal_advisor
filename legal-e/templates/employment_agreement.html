@@ -1,0 +1,1127 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employment Agreement Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e7e3c2;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #e6c78a 0%, #a16207 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar h1 {
+            font-size: 1.5em;
+        }
+        
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 5px 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .navbar a:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+        
+        .header h2 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .step-indicator {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .step-chip {
+            padding: 10px 8px;
+            border: 1px solid #d9d9d9;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85em;
+            background: #fff;
+            color: #444;
+        }
+
+        .step-chip.active {
+            border-color: #a16207;
+            background: #fff3c4;
+            color: #a16207;
+            font-weight: 600;
+        }
+
+        .step-chip.done {
+            border-color: #2b8a3e;
+            background: #e9f7ef;
+            color: #2b8a3e;
+        }
+        
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .wizard-step {
+            display: none;
+        }
+
+        .wizard-step.active {
+            display: block;
+        }
+        
+        .section-title {
+            color: #a16207;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #a16207;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .required {
+            color: #e74c3c;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #a16207;
+            box-shadow: 0 0 5px rgba(146, 64, 14, 0.25);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .protection-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .protection-option {
+            position: relative;
+        }
+        
+        .protection-option input[type="radio"] {
+            display: none;
+        }
+        
+        .protection-label {
+            display: block;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .protection-option input[type="radio"]:checked + .protection-label {
+            background: #a16207;
+            color: white;
+            border-color: #a16207;
+        }
+        
+        .protection-label h4 {
+            margin-bottom: 5px;
+        }
+        
+        .protection-label p {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .wizard-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .hint-text {
+            font-size: 0.9em;
+            color: #667;
+            margin-top: 6px;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #a16207;
+            color: white;
+            flex: 1;
+            max-width: 200px;
+        }
+        
+        .btn-primary:hover {
+            background: #92400e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(146, 64, 14, 0.35);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        
+        .btn-secondary:hover {
+            background: #f0f0f0;
+        }
+        
+        .preview-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .preview-section.show {
+            display: block;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #a16207;
+        }
+        
+        .preview-header h3 {
+            color: #a16207;
+            font-size: 1.3em;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-export {
+            padding: 8px 15px;
+            background: #a16207;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 0.9em;
+        }
+        
+        .btn-export:hover {
+            background: #92400e;
+        }
+
+        .btn-export.editing {
+            background: #2f855a;
+        }
+
+        .btn-export.editing:hover {
+            background: #276749;
+        }
+        
+        .agreement-preview {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-size: 1em;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: "Times New Roman", Times, serif;
+            text-align: justify;
+            border: 1px solid #e7e7e7;
+        }
+
+        .agreement-preview.editable {
+            background: #fffdf2;
+            border: 1px solid #d6bc5a;
+            outline: none;
+            cursor: text;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #a16207;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .step-indicator {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1> Employment Agreement</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;"><a href="/">Home</a><a href="/dashboard">Draft</a><a href="/summarization">Summarization</a><a href="/document_query">Document Query</a></div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h2>Create Your Employment Agreement</h2>
+            <p>Fill out the form below to generate a comprehensive, legally-protective employment contract</p>
+        </div>
+        
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage">Agreement generated successfully!</div>
+
+        <div class="step-indicator" id="stepIndicator">
+            <div class="step-chip active" data-step-chip="1">Step 1: Parties</div>
+            <div class="step-chip" data-step-chip="2">Step 2: Employment</div>
+            <div class="step-chip" data-step-chip="3">Step 3: Terms</div>
+            <div class="step-chip" data-step-chip="4">Step 4: Review</div>
+        </div>
+        
+        <form id="employmentForm">
+            <input type="hidden" name="protection_level" value="enterprise">
+            
+            <!-- Party Information -->
+            <div class="form-section wizard-step active" data-step="1">
+                <div class="section-title"> Party Information</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employer_name">Employer Name <span class="required">*</span></label>
+                        <input type="text" id="employer_name" name="employer_name" required placeholder="Enter employer company name">
+                    </div>
+                    <div class="form-group">
+                        <label for="employee_name">Employee Name <span class="required">*</span></label>
+                        <input type="text" id="employee_name" name="employee_name" required placeholder="Enter employee full name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employer_representative">Employer Representative <span class="required">*</span></label>
+                        <input type="text" id="employer_representative" name="employer_representative" required placeholder="e.g., Authorized Signatory Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="employee_parent_name">Employee Parent Name <span class="required">*</span></label>
+                        <input type="text" id="employee_parent_name" name="employee_parent_name" required placeholder="e.g., Parent/Guardian name">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="employer_address">Employer Registered Address <span class="required">*</span></label>
+                    <textarea id="employer_address" name="employer_address" required placeholder="Enter employer registered office address"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="employee_address">Employee Residential Address <span class="required">*</span></label>
+                    <textarea id="employee_address" name="employee_address" required placeholder="Enter employee residential address"></textarea>
+                </div>
+                <div class="wizard-buttons">
+                    <button type="button" class="btn btn-secondary" disabled>Back</button>
+                    <button type="button" class="btn btn-primary" id="next1">Next</button>
+                </div>
+            </div>
+            
+            <!-- Employment Details -->
+            <div class="form-section wizard-step" data-step="2">
+                <div class="section-title"> Employment Details</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="position">Position <span class="required">*</span></label>
+                        <input type="text" id="position" name="position" required placeholder="e.g., Senior Developer">
+                    </div>
+                    <div class="form-group">
+                        <label for="employment_type">Employment Type <span class="required">*</span></label>
+                        <select id="employment_type" name="employment_type" required>
+                            <option value="">Select employment type</option>
+                            <option value="Full-Time">Full-Time</option>
+                            <option value="Part-Time">Part-Time</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Temporary">Temporary</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_date">Start Date <span class="required">*</span></label>
+                        <input type="date" id="start_date" name="start_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="salary">Annual Salary <span class="required">*</span></label>
+                        <input type="number" id="salary" name="salary" required placeholder="50000" min="0" step="1000">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="work_hours">Work Hours <span class="required">*</span></label>
+                        <input type="text" id="work_hours" name="work_hours" required placeholder="40 hours per week">
+                    </div>
+                    <div class="form-group">
+                        <label for="jurisdiction">Jurisdiction (State/Country) <span class="required">*</span></label>
+                        <input type="text" id="jurisdiction" name="jurisdiction" required placeholder="e.g., Chandigarh, India or CA, USA">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employment_place">Agreement Place <span class="required">*</span></label>
+                        <input type="text" id="employment_place" name="employment_place" required placeholder="e.g., Chandigarh">
+                    </div>
+                    <div class="form-group">
+                        <label for="notice_period_days">Notice Period (days) <span class="required">*</span></label>
+                        <input type="number" id="notice_period_days" name="notice_period_days" required min="0" step="1" inputmode="numeric" placeholder="30">
+                        <div class="hint-text">Only integer values are allowed.</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="probation_days">Probation (days) <span class="required">*</span></label>
+                        <input type="number" id="probation_days" name="probation_days" required min="0" step="1" inputmode="numeric" placeholder="30">
+                        <div class="hint-text">Only integer values are allowed.</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="vacation_days">Vacation Days (annual) <span class="required">*</span></label>
+                        <input type="number" id="vacation_days" name="vacation_days" required min="0" step="1" inputmode="numeric" placeholder="24">
+                        <div class="hint-text">Only integer values are allowed.</div>
+                    </div>
+                </div>
+                <div class="wizard-buttons">
+                    <button type="button" class="btn btn-secondary" id="back2">Back</button>
+                    <button type="button" class="btn btn-primary" id="next2">Next</button>
+                </div>
+            </div>
+            
+            <!-- Benefits -->
+            <div class="form-section wizard-step" data-step="3">
+                <div class="section-title"> Benefits & Terms</div>
+                <div class="form-group">
+                    <label for="benefits">Benefits Package</label>
+                    <textarea id="benefits" name="benefits" placeholder="Describe benefits: health insurance, 401k, PTO, etc."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="agreement_duration">Agreement Duration / Validity <span class="required">*</span></label>
+                    <input type="text" id="agreement_duration" name="agreement_duration" required placeholder="e.g., 2 years from start date">
+                </div>
+                <div class="form-group">
+                    <label for="roles_responsibilities">Roles and Responsibilities <span class="required">*</span></label>
+                    <textarea id="roles_responsibilities" name="roles_responsibilities" required placeholder="Define employer obligations and employee duties clearly"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="termination_terms">Termination Terms & Notice <span class="required">*</span></label>
+                    <textarea id="termination_terms" name="termination_terms" required placeholder="Mention termination triggers, cure period, notice, and settlement rules"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="dispute_resolution_method">Dispute Resolution Method <span class="required">*</span></label>
+                    <textarea id="dispute_resolution_method" name="dispute_resolution_method" required placeholder="e.g., Mediation first, then arbitration at specified seat"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="liability_terms">Liability / Indemnity Terms <span class="required">*</span></label>
+                    <textarea id="liability_terms" name="liability_terms" required placeholder="Define liability cap, exclusions, and indemnity scope"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="additional_terms">Additional Terms</label>
+                    <textarea id="additional_terms" name="additional_terms" placeholder="Any additional terms or conditions"></textarea>
+                </div>
+                <div class="wizard-buttons">
+                    <button type="button" class="btn btn-secondary" id="back3">Back</button>
+                    <button type="button" class="btn btn-primary" id="next3">Next</button>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="form-section wizard-step" data-step="4">
+                <div class="section-title"> Review and Generate</div>
+                <p class="hint-text">Please review your entries. Use Back to revise any section, then generate the final agreement.</p>
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Generate Agreement</button>
+                    <button type="reset" class="btn btn-secondary">Clear Form</button>
+                </div>
+                <div class="wizard-buttons">
+                    <button type="button" class="btn btn-secondary" id="back4">Back</button>
+                    <span></span>
+                </div>
+            </div>
+        </form>
+        
+        <!-- Loading Indicator -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #a16207;">Generating your agreement...</p>
+        </div>
+        
+        <!-- Preview Section -->
+        <div class="preview-section" id="previewSection">
+            <div class="preview-header">
+                <h3> Generated Agreement Preview</h3>
+                <div class="export-buttons">
+                    <button class="btn-export" id="toggleEditBtn" onclick="toggleEditAgreement()"> Edit Contract</button>
+                    <button class="btn-export" onclick="exportAgreement('docx')"> Download DOCX</button>
+                    <button class="btn-export" onclick="exportAgreement('pdf')"> Download PDF</button>
+                </div>
+            </div>
+            <div class="agreement-preview" id="agreementPreview"></div>
+        </div>
+    </div>
+    
+    <script>
+        const form = document.getElementById('employmentForm');
+        const previewSection = document.getElementById('previewSection');
+        const agreementPreview = document.getElementById('agreementPreview');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const steps = Array.from(document.querySelectorAll('.wizard-step'));
+        const chips = Array.from(document.querySelectorAll('[data-step-chip]'));
+        const toggleEditBtn = document.getElementById('toggleEditBtn');
+        let currentStep = 1;
+        let currentAgreement = null;
+        let isEditingAgreement = false;
+        const STORAGE_KEY = `${form.id}_draft_values`;
+        const GLOBAL_STORAGE_KEY = 'legal_form_memory_v1';
+        const GLOBAL_HISTORY_KEY = 'legal_form_history_v1';
+
+        function getTodayIsoDate() {
+            const now = new Date();
+            const local = new Date(now.getTime() - (now.getTimezoneOffset() * 60000));
+            return local.toISOString().split('T')[0];
+        }
+
+        function applyDateConstraints() {
+            const today = getTodayIsoDate();
+            const dateInputs = Array.from(form.querySelectorAll('input[type="date"]'));
+            dateInputs.forEach((input) => {
+                input.min = today;
+                if (input.value && input.value < today) {
+                    input.value = '';
+                }
+            });
+        }
+
+        
+                function persistFormValues() {
+            const data = {};
+            const globalData = {};
+            Array.from(form.elements).forEach((el) => {
+                if (!el.name) return;
+                if (el.type === 'password' || el.type === 'file') return;
+                if ((el.type === 'checkbox' || el.type === 'radio')) {
+                    data[el.name] = el.checked;
+                    globalData[el.name] = el.checked;
+                    return;
+                }
+                data[el.name] = el.value;
+                if (String(el.value || '').trim()) {
+                    globalData[el.name] = el.value;
+                }
+            });
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                const existing = JSON.parse(localStorage.getItem(GLOBAL_STORAGE_KEY) || '{}');
+                localStorage.setItem(GLOBAL_STORAGE_KEY, JSON.stringify({ ...existing, ...globalData }));
+            } catch (e) {
+                // Ignore storage errors.
+            }
+        }
+        function restoreFormValues() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                Object.entries(data).forEach(([name, value]) => {
+                    const fields = form.querySelectorAll(`[name="${name}"]`);
+                    fields.forEach((field) => {
+                        if (field.type === 'checkbox' || field.type === 'radio') {
+                            field.checked = Boolean(value);
+                        } else if (typeof value === 'string') {
+                            field.value = value;
+                        }
+                    });
+                });
+            } catch (e) {
+                // Ignore parse errors.
+            }
+        }
+        
+        let suggestionCard = null;
+        let suggestionTarget = null;
+
+        function ensureSuggestionCard() {
+            if (suggestionCard) return suggestionCard;
+            suggestionCard = document.createElement('div');
+            suggestionCard.style.position = 'absolute';
+            suggestionCard.style.zIndex = '9999';
+            suggestionCard.style.minWidth = '280px';
+            suggestionCard.style.maxWidth = '460px';
+            suggestionCard.style.background = '#ffffff';
+            suggestionCard.style.border = '1px solid #e5e7eb';
+            suggestionCard.style.borderRadius = '10px';
+            suggestionCard.style.boxShadow = '0 8px 24px rgba(0,0,0,0.12)';
+            suggestionCard.style.padding = '10px 12px';
+            suggestionCard.style.display = 'none';
+            suggestionCard.style.cursor = 'pointer';
+            document.body.appendChild(suggestionCard);
+            return suggestionCard;
+        }
+
+        function hideSuggestionCard() {
+            if (!suggestionCard) return;
+            suggestionCard.style.display = 'none';
+            suggestionCard.innerHTML = '';
+            suggestionTarget = null;
+        }
+
+        function getStoredCandidates(name) {
+            if (!name) return [];
+            const result = [];
+            const seen = new Set();
+
+            const pushValue = (val) => {
+                if (typeof val !== 'string') return;
+                const t = val.trim();
+                if (!t || seen.has(t)) return;
+                seen.add(t);
+                result.push(t);
+            };
+
+            try {
+                const localData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                const globalData = JSON.parse(localStorage.getItem(GLOBAL_STORAGE_KEY) || '{}');
+                const history = JSON.parse(localStorage.getItem(GLOBAL_HISTORY_KEY) || '{}');
+
+                pushValue(localData[name]);
+                const histValues = Array.isArray(history[name]) ? history[name] : [];
+                histValues.forEach(pushValue);
+                pushValue(globalData[name]);
+            } catch (e) {
+                // Ignore parse errors.
+            }
+
+            return result.slice(0, 8);
+        }
+
+        function showSuggestionCard(target, values) {
+            const list = Array.isArray(values) ? values : [];
+            if (!list.length) {
+                hideSuggestionCard();
+                return;
+            }
+
+            const card = ensureSuggestionCard();
+            suggestionTarget = target;
+            card.style.cursor = 'default';
+
+            const rows = list.map((value, idx) => {
+                const preview = value.length > 140 ? (value.slice(0, 140) + '...') : value;
+                return `<div data-suggestion-idx="${idx}" style="padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-top:4px;line-height:1.35;">${preview}</div>`;
+            }).join('');
+
+            card.innerHTML = `
+                <div style="font-size:12px;color:#6b7280;margin-bottom:6px;">Saved info</div>
+                <div style="max-height:220px;overflow:auto;">${rows}</div>
+                <div style="margin-top:8px;font-size:12px;color:#2563eb;">Click any value to fill this field</div>
+            `;
+
+            const rect = target.getBoundingClientRect();
+            card.style.left = `${window.scrollX + rect.left}px`;
+            card.style.top = `${window.scrollY + rect.bottom + 6}px`;
+            card.style.display = 'block';
+
+            card.onclick = (e) => {
+                const row = e.target.closest('[data-suggestion-idx]');
+                if (!row || !suggestionTarget) return;
+                const idx = Number(row.getAttribute('data-suggestion-idx'));
+                const selected = list[idx];
+                if (!selected) return;
+                suggestionTarget.value = selected;
+                suggestionTarget.dispatchEvent(new Event('input', { bubbles: true }));
+                persistFormValues();
+                hideSuggestionCard();
+            };
+        }
+
+        function applyValueOnFocus(target) {
+            if (!target || !target.name) return;
+            if (target.type === 'password' || target.type === 'file') return;
+
+            const candidates = getStoredCandidates(target.name);
+            if (!candidates.length) {
+                hideSuggestionCard();
+                return;
+            }
+            showSuggestionCard(target, candidates);
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!suggestionCard || suggestionCard.style.display === 'none') return;
+            if (suggestionCard.contains(e.target)) return;
+            if (e.target && form.contains(e.target)) return;
+            hideSuggestionCard();
+        });
+        function renderStep() {
+            steps.forEach((stepEl) => {
+                const stepNum = Number(stepEl.getAttribute('data-step'));
+                stepEl.classList.toggle('active', stepNum === currentStep);
+            });
+            chips.forEach((chip) => {
+                const stepNum = Number(chip.getAttribute('data-step-chip'));
+                chip.classList.toggle('active', stepNum === currentStep);
+                chip.classList.toggle('done', stepNum < currentStep);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function validateIntegerFields() {
+            const intFields = ['notice_period_days', 'probation_days', 'vacation_days'];
+            const errors = [];
+            intFields.forEach((id) => {
+                const el = document.getElementById(id);
+                const val = el.value;
+                if (val === '') return;
+                if (!/^\d+$/.test(val)) {
+                    errors.push(`${el.previousElementSibling.textContent.replace('*', '').trim()} must be an integer`);
+                }
+            });
+            return errors;
+        }
+
+        function validateCurrentStep() {
+            const currentStepEl = document.querySelector(`.wizard-step[data-step="${currentStep}"]`);
+            if (!currentStepEl) return true;
+
+            const requiredFields = Array.from(currentStepEl.querySelectorAll('[required]'));
+            const errors = [];
+
+            requiredFields.forEach((field) => {
+                if (!field.value || !field.value.trim()) {
+                    const label = document.querySelector(`label[for="${field.id}"]`);
+                    const name = label ? label.textContent.replace('*', '').trim() : field.name;
+                    errors.push(`${name} is required`);
+                }
+            });
+
+            const today = getTodayIsoDate();
+            const dateFields = Array.from(currentStepEl.querySelectorAll('input[type="date"]'));
+            dateFields.forEach((field) => {
+                if (field.value && field.value < today) {
+                    const label = document.querySelector(`label[for="${field.id}"]`);
+                    const name = label ? label.textContent.replace('*', '').trim() : field.name;
+                    errors.push(`${name} cannot be in the past`);
+                }
+            });
+
+            errors.push(...validateIntegerFields());
+
+            if (errors.length > 0) {
+                showError(errors);
+                return false;
+            }
+            return true;
+        }
+
+        function goToStep(stepNum) {
+            currentStep = Math.max(1, Math.min(4, stepNum));
+            renderStep();
+        }
+
+        document.getElementById('next1').addEventListener('click', () => {
+            if (validateCurrentStep()) goToStep(2);
+        });
+        document.getElementById('next2').addEventListener('click', () => {
+            if (validateCurrentStep()) goToStep(3);
+        });
+        document.getElementById('next3').addEventListener('click', () => {
+            if (validateCurrentStep()) goToStep(4);
+        });
+
+        document.getElementById('back2').addEventListener('click', () => goToStep(1));
+        document.getElementById('back3').addEventListener('click', () => goToStep(2));
+        document.getElementById('back4').addEventListener('click', () => goToStep(3));
+
+        form.addEventListener('input', persistFormValues);
+        form.addEventListener('change', persistFormValues);
+        form.addEventListener('focusin', (e) => applyValueOnFocus(e.target));
+        applyDateConstraints();
+        // Do not auto-fill on page load; show suggestions only on field focus.
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!validateCurrentStep()) {
+                return;
+            }
+            
+            // Clean messages
+            errorMessage.classList.remove('show');
+            successMessage.classList.remove('show');
+            clearFieldHighlights();
+            
+            // Get form data
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            
+            // Show loading
+            loading.classList.add('show');
+            
+            try {
+                const response = await fetch('/api/employment/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    persistFormValues();
+                    currentAgreement = {
+                        text: result.agreement,
+                        type: result.type,
+                        protection_level: result.protection_level
+                    };
+                    isEditingAgreement = false;
+                    agreementPreview.textContent = result.agreement;
+                    agreementPreview.setAttribute('contenteditable', 'false');
+                    agreementPreview.classList.remove('editable');
+                    toggleEditBtn.textContent = ' Edit Contract';
+                    toggleEditBtn.classList.remove('editing');
+                    previewSection.classList.add('show');
+                    successMessage.classList.add('show');
+                    window.scrollTo(0, document.body.scrollHeight);
+                } else {
+                    showError(result.errors || result.error || 'Failed to generate agreement', result.field_errors || {});
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            } finally {
+                loading.classList.remove('show');
+            }
+        });
+        
+        form.addEventListener('reset', () => {
+            clearFieldHighlights();
+            errorMessage.classList.remove('show');
+            successMessage.classList.remove('show');
+            previewSection.classList.remove('show');
+            agreementPreview.textContent = '';
+            agreementPreview.setAttribute('contenteditable', 'false');
+            agreementPreview.classList.remove('editable');
+            currentAgreement = null;
+            isEditingAgreement = false;
+            hideSuggestionCard();
+            localStorage.removeItem(STORAGE_KEY);
+            if (toggleEditBtn) {
+                toggleEditBtn.textContent = ' Edit Contract';
+                toggleEditBtn.classList.remove('editing');
+            }
+            goToStep(1);
+        });
+        function clearFieldHighlights() {
+            form.querySelectorAll('.field-error-text').forEach((el) => el.remove());
+            form.querySelectorAll('.error-input').forEach((el) => {
+                el.classList.remove('error-input');
+                el.style.border = '';
+                el.style.backgroundColor = '';
+            });
+        }
+
+        function highlightFieldErrors(fieldErrors) {
+            Object.entries(fieldErrors || {}).forEach(([fieldName, messages]) => {
+                const field = form.querySelector(`[name="${fieldName}"]`);
+                if (!field) return;
+
+                field.classList.add('error-input');
+                field.style.border = '2px solid #dc2626';
+                field.style.backgroundColor = '#fef2f2';
+
+                const hint = document.createElement('div');
+                hint.className = 'field-error-text';
+                hint.style.color = '#b91c1c';
+                hint.style.fontSize = '0.85rem';
+                hint.style.marginTop = '4px';
+                hint.textContent = Array.isArray(messages) && messages.length ? messages[0] : 'Invalid value';
+                field.insertAdjacentElement('afterend', hint);
+            });
+
+            const firstInvalid = form.querySelector('.error-input');
+            if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstInvalid.focus();
+            }
+        }
+
+        function showError(errors, fieldErrors = {}) {
+            clearFieldHighlights();
+            highlightFieldErrors(fieldErrors);
+            if (Array.isArray(errors)) {
+                errorMessage.innerHTML = '<strong>Errors:</strong><ul><li>' + errors.join('</li><li>') + '</li></ul>';
+            } else {
+                errorMessage.textContent = errors;
+            }
+            errorMessage.classList.add('show');
+        }
+
+        window.toggleEditAgreement = function toggleEditAgreement() {
+            if (!currentAgreement) {
+                alert('No agreement generated yet');
+                return;
+            }
+
+            if (!isEditingAgreement) {
+                isEditingAgreement = true;
+                agreementPreview.setAttribute('contenteditable', 'true');
+                agreementPreview.classList.add('editable');
+                toggleEditBtn.textContent = ' Save Changes';
+                toggleEditBtn.classList.add('editing');
+                agreementPreview.focus();
+                return;
+            }
+
+            isEditingAgreement = false;
+            agreementPreview.setAttribute('contenteditable', 'false');
+            agreementPreview.classList.remove('editable');
+            toggleEditBtn.textContent = ' Edit Contract';
+            toggleEditBtn.classList.remove('editing');
+            currentAgreement.text = agreementPreview.textContent;
+            successMessage.textContent = 'Contract changes saved. You can now download the updated DOCX or PDF.';
+            successMessage.classList.add('show');
+        }
+        
+        window.exportAgreement = async function exportAgreement(format) {
+            if (!currentAgreement) {
+                alert('No agreement generated yet');
+                return;
+            }
+
+            if (isEditingAgreement) {
+                currentAgreement.text = agreementPreview.textContent;
+            }
+            
+            try {
+                loading.classList.add('show');
+                
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        agreement: currentAgreement.text,
+                        format: format,
+                        type: currentAgreement.type
+                    })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `employment_agreement.${format === 'pdf' ? 'pdf' : 'docx'}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('Export failed');
+                }
+            } catch (error) {
+                alert('Error exporting: ' + error.message);
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+

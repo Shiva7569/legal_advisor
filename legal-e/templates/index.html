@@ -39,12 +39,43 @@
   <nav class="flex justify-between items-center px-8 py-6 bg-yellow-100 shadow-md sticky top-0 z-50">
     <h1 class="text-3xl font-extrabold text-yellow-800">⚖️ AI-Powered Legal Advisor</h1>
     <ul class="flex space-x-8 text-lg font-medium text-gray-800">
+      {% if not is_authenticated %}
+      <li><a class="nav-link" href="/login">Sign In</a></li>
+      <li><a class="nav-link" href="/register">Create Account</a></li>
+      {% endif %}
       <li><a class="nav-link" href="/">Home</a></li>
       <li><a class="nav-link" href="/summarization">Summarisation</a></li>
       <li><a class="nav-link" href="/document_query">Document Query</a></li>
       <li><a class="nav-link" href="/draft">Draft</a></li>
+      {% if is_authenticated %}
+      <li><a class="nav-link" href="/logout">Logout</a></li>
+      {% endif %}
     </ul>
   </nav>
+
+  {% if auth_required and not is_authenticated %}
+  <div class="max-w-6xl mx-auto mt-6 px-4">
+    <div class="bg-red-100 border border-red-300 text-red-800 rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <p class="font-semibold">Feature access requires sign in. Please sign in or create an account to continue.</p>
+      <div class="flex gap-3">
+        <a href="/login" class="bg-yellow-700 hover:bg-yellow-800 text-white px-4 py-2 rounded-lg font-semibold">Sign In</a>
+        <a href="/register" class="bg-white border border-yellow-700 text-yellow-800 px-4 py-2 rounded-lg font-semibold">Create Account</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if not is_authenticated %}
+  <div class="max-w-6xl mx-auto mt-6 px-4">
+    <div class="bg-yellow-100 border border-yellow-300 text-yellow-900 rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <p class="font-semibold">You are browsing as guest. Sign in to use Summarization, Document Query, and Draft features.</p>
+      <div class="flex gap-3">
+        <a href="/login" class="bg-yellow-700 hover:bg-yellow-800 text-white px-4 py-2 rounded-lg font-semibold">Sign In</a>
+        <a href="/register" class="bg-white border border-yellow-700 text-yellow-800 px-4 py-2 rounded-lg font-semibold">Create Account</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 
   <!-- HERO SECTION -->
   <main class="flex flex-col-reverse lg:flex-row justify-between items-center gap-12 px-10 py-20 max-w-7xl mx-auto">

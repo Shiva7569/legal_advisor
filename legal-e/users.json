@@ -1,0 +1,12 @@
+{
+  "testuser_auth@example.com": {
+    "username": "Test User",
+    "email": "testuser_auth@example.com",
+    "password_hash": "scrypt:32768:8:1$oRbLC4PTs9oGV3Hg$bdb04c6d8601d28e81884d2c9683c42f60caf45a6265406ec9e5460a302547eaf342a76ad0014da648b6c1f22d723c368a406b1ea10fff031bf2bba2cd960b55"
+  },
+  "shiva123@gmail.com": {
+    "username": "Shiva",
+    "email": "shiva123@gmail.com",
+    "password_hash": "scrypt:32768:8:1$2ZJrR95JRxqfTuzH$4a5ec9008724da8958a77caa4055aca09ccdea2f2e62785104029b5cef7fbfa7418268d395cb06d5540ab7d632d9021f9926084013594d53e177e8076ed00e22"
+  }
+}

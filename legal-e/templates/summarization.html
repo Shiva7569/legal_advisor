@@ -2,115 +2,347 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Summarization | Legal-E</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"/>
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    body {
-      background: linear-gradient(to bottom right, #fffbea, #fceabb);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    :root {
+      --ink-900: #1f2937;
+      --ink-700: #374151;
+      --ink-500: #6b7280;
+      --bg-main: #e7e3c2;
+      --bg-panel: #ffffff;
+      --line: #eadf9f;
+      --gold-600: #92400e;
+      --gold-500: #b45309;
+      --teal-600: #92400e;
+      --teal-500: #a16207;
+      --ok-600: #166534;
+      --danger-600: #991b1b;
+      --radius-lg: 16px;
+      --radius-md: 12px;
     }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Manrope', sans-serif;
+      color: var(--ink-900);
+      background:
+        radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.18), transparent 34%),
+        radial-gradient(circle at 8% 22%, rgba(251, 191, 36, 0.12), transparent 30%),
+        linear-gradient(155deg, #f8f1c9 0%, #e7e3c2 100%);
+    }
+
+    .nav-link {
+      transition: color 0.3s ease;
+    }
+
     .nav-link:hover {
       color: #92400e;
     }
-    .button-primary {
-      background-color: #92400e;
-      transition: all 0.3s ease;
+
+    .main-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 34px 20px 36px;
     }
-    .button-primary:hover {
-      background-color: #78350f;
-      transform: scale(1.05);
+
+    .hero {
+      border: 1px solid #e4d18f;
+      border-radius: 22px;
+      background:
+        linear-gradient(120deg, rgba(252, 244, 197, 0.98), rgba(249, 234, 146, 0.95)),
+        linear-gradient(45deg, rgba(250, 204, 21, 0.2), rgba(217, 119, 6, 0.12));
+      color: #1f2937;
+      padding: 28px;
+      box-shadow: 0 18px 34px rgba(146, 64, 14, 0.14);
+      animation: heroRise 0.5s ease-out;
     }
-    .card {
-      background-color: #e5d6a1;
-      border-radius: 1rem;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
-      transition: all 0.3s ease;
+
+    @keyframes heroRise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .card:hover {
-      transform: translateY(-3px);
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-family: 'Manrope', sans-serif;
+      font-size: clamp(34px, 4vw, 46px);
+      line-height: 1.06;
+      letter-spacing: 0.2px;
+      color: #111827;
     }
-    .file-box {
-      border: 2px dashed #e2e8f0;
-      border-radius: 1rem;
-      background-color: #fff2b2;
-      padding: 3rem;
+
+    .hero p {
+      margin: 0;
+      max-width: 900px;
+      color: #374151;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 12px 24px rgba(146, 64, 14, 0.1);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #fffdf1, #fff7cc);
+      font-weight: 800;
+      color: #78350f;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    .label {
+      display: inline-flex;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-700);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .dropzone {
+      border: 2px dashed #e4d18f;
+      border-radius: var(--radius-md);
+      background: linear-gradient(160deg, #fffdf1, #fff7cc);
+      min-height: 230px;
+      display: grid;
+      place-items: center;
       text-align: center;
-      position: relative;
-      cursor: pointer;
-      transition: all 0.3s ease;
+      padding: 20px;
+      transition: all 0.25s ease;
     }
-    .file-box:hover {
-      background-color: #fedf7c;
-      border-color: #facc15;
+
+    .dropzone:hover {
+      border-color: #d97706;
+      transform: translateY(-2px);
     }
-    .file-box input[type="file"] {
+
+    .dropzone input[type="file"] {
       display: none;
     }
+
     .browse-btn {
-      background-color: #facc15;
-      color: #92400e;
-      padding: 0.6rem 1.5rem;
-      border-radius: 0.5rem;
-      font-weight: 600;
-      border: none;
+      border: 0;
       cursor: pointer;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 999px;
+      padding: 11px 20px;
+      background: linear-gradient(135deg, #facc15, #d97706);
+      box-shadow: 0 8px 16px rgba(180, 83, 9, 0.25);
+      transition: all 0.22s ease;
     }
+
     .browse-btn:hover {
-      background-color: #fcd34d;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(180, 83, 9, 0.32);
+    }
+
+    #file-name {
+      margin: 14px 0 6px;
+      font-size: 13px;
+      color: var(--ink-700);
+      word-break: break-word;
+      font-weight: 600;
+    }
+
+    .hint {
+      margin: 0;
+      color: #64829e;
+      font-size: 12px;
+    }
+
+    .button-primary {
+      width: 100%;
+      margin-top: 14px;
+      border: 0;
+      cursor: pointer;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 12px;
+      padding: 12px 14px;
+      letter-spacing: 0.2px;
+      background: linear-gradient(135deg, #92400e, #78350f);
+      box-shadow: 0 12px 20px rgba(120, 53, 15, 0.28);
+      transition: all 0.24s ease;
+    }
+
+    .button-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 24px rgba(120, 53, 15, 0.34);
+    }
+
+    #summary,
+    #summary-editor {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      min-height: 460px;
+      max-height: 640px;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fffef6, #fff9dd);
+      color: #1f2937;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-line;
+      box-shadow: inset 0 2px 8px rgba(146, 64, 14, 0.08);
+    }
+
+    #summary-editor {
+      resize: vertical;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    #summary-actions {
+      margin-top: 12px;
+      display: none;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 700;
+      font-size: 13px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      color: #fff;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-edit { background: #a16207; }
+    .btn-save { background: var(--ok-600); }
+    .btn-cancel { background: var(--danger-600); }
+
+    .footer-note {
+      margin-top: 18px;
+      color: #6b7280;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 22px;
+      }
+
+      #summary,
+      #summary-editor {
+        min-height: 360px;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen">
-  <!-- Navigation -->
+<body>
   <nav class="flex justify-between items-center px-8 py-6 bg-yellow-100 shadow-md sticky top-0 z-50">
-    <h1 class="text-3xl font-bold text-yellow-800">AI-Powered Legal Advisor</h1>
-    <ul class="flex space-x-8 text-lg font-medium text-yellow-900">
+    <h1 class="text-3xl font-extrabold text-yellow-800">⚖️ AI-Powered Legal Advisor</h1>
+    <ul class="flex space-x-8 text-lg font-medium text-gray-800">
       <li><a class="nav-link" href="/">Home</a></li>
+      <li><a class="nav-link font-bold text-yellow-800" href="/summarization">Summarisation</a></li>
       <li><a class="nav-link" href="/document_query">Document Query</a></li>
+      <li><a class="nav-link" href="/draft">Draft</a></li>
+      <li><a class="nav-link" href="/logout">Logout</a></li>
     </ul>
   </nav>
 
-  <!-- Main -->
-  <main class="flex flex-col items-center py-20 px-4">
-    <h2 class="text-4xl font-extrabold text-gray-800 mb-4"> Summarize Legal Documents</h2>
-    <p class="mb-10 text-gray-600 text-lg">Upload a legal file (PDF or DOCX) and get an AI-generated summary instantly.</p>
+  <main class="main-wrap">
+    <section class="hero">
+      <h1>Contract Summarization Workspace</h1>
+      <p>
+        Upload any agreement and get a structured, professional summary with agreement type, purpose, parties, key dates,
+        financial terms, responsibilities, major clauses, and risk alerts in one readable output.
+      </p>
+    </section>
 
-    <div class="flex flex-col lg:flex-row justify-center gap-10 w-full max-w-7xl">
-      <!-- Upload Form -->
-      <form id="upload-form" class="card p-10 flex-1 flex flex-col justify-between">
-        <div>
-          <label class="block text-gray-700 font-semibold mb-4 text-lg">Choose File:</label>
-          <div class="file-box mb-6 min-h-[280px]">
-            <label for="file" class="browse-btn">Browse File</label>
-            <input type="file" name="file" id="file" accept=".pdf,.docx" required>
-            <p id="file-name" class="mt-4 font-semibold text-yellow-900"></p>
-            <p class="text-gray-500 mt-2 text-sm">(Supported formats: PDF, DOCX)</p>
+    <section class="grid">
+      <form id="upload-form" class="panel">
+        <div class="panel-head">Upload Contract</div>
+        <div class="panel-body">
+          <label class="label" for="file">Choose Document</label>
+          <div class="dropzone">
+            <div>
+              <label for="file" class="browse-btn">Select PDF / DOCX</label>
+              <input type="file" name="file" id="file" accept=".pdf,.docx" required />
+              <p id="file-name">No file selected</p>
+              <p class="hint">Supported formats: PDF, DOCX</p>
+            </div>
           </div>
+          <button type="submit" class="button-primary">Analyze and Summarize</button>
+          <p class="footer-note">Tip: Better text quality in the document gives better summary quality.</p>
         </div>
-        <button type="submit" class="button-primary text-white px-10 py-3 rounded-lg w-full text-lg font-semibold mt-4">Upload and Summarize</button>
       </form>
 
-      <!-- Summary Result -->
-      <div class="card p-10 flex-1 flex flex-col justify-between">
-        <div>
-          <h3 class="text-2xl font-bold text-gray-700 mb-3">Summary Output:</h3>
-          <div id="summary" class="bg-[#fff2b2] border border-gray-300 rounded-lg p-6 text-gray-800 whitespace-pre-line min-h-[280px] max-h-[600px] overflow-y-auto text-base leading-relaxed shadow-inner">
-            No summary generated yet.
+      <section class="panel">
+        <div class="panel-head">Summary Output</div>
+        <div class="panel-body">
+          <div id="summary">No summary generated yet.</div>
+          <textarea id="summary-editor" style="display:none;"></textarea>
+          <div id="summary-actions">
+            <button id="edit-summary-btn" type="button" class="btn btn-edit">Edit Summary</button>
+            <button id="save-summary-btn" type="button" class="btn btn-save" style="display:none;">Save Edits</button>
+            <button id="cancel-summary-btn" type="button" class="btn btn-cancel" style="display:none;">Cancel</button>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </section>
   </main>
 
   <script>
     const fileInput = document.getElementById('file');
     const fileNameDisplay = document.getElementById('file-name');
     const summaryBox = document.getElementById('summary');
+    const summaryEditor = document.getElementById('summary-editor');
+    const summaryActions = document.getElementById('summary-actions');
+    const editBtn = document.getElementById('edit-summary-btn');
+    const saveBtn = document.getElementById('save-summary-btn');
+    const cancelBtn = document.getElementById('cancel-summary-btn');
     const form = document.getElementById('upload-form');
+    let lastSummaryHtml = '';
 
-    // Show chosen file name
     fileInput.onchange = () => {
       const file = fileInput.files[0];
       if (file) {
@@ -118,33 +350,140 @@
       }
     };
 
-    // Handle form submit
+    function arrToBullets(arr) {
+      if (!Array.isArray(arr) || !arr.length) return '- Not clearly specified';
+      return arr.map(item => `- ${item}`).join('\n');
+    }
+
+    function renderStructuredSummary(data) {
+      const docType = data.document_type || 'Contract Agreement';
+      const purpose = data.description || 'Not clearly specified';
+      const exec = data.executive_summary || 'Not clearly specified';
+      const financial = data.financial_terms || 'Not clearly specified';
+      const roles = data.roles_summary || 'Not clearly specified';
+      const termination = data.termination || 'Not clearly specified';
+      const dispute = data.dispute_resolution || 'Not clearly specified';
+      const governingLaw = data.governing_law || 'Not clearly specified';
+      const parties = (data.parties || 'Not clearly specified').replaceAll('<br>', '\n');
+      const dates = (data.dates || 'Not clearly specified').replaceAll('<br>', '\n');
+      const keyClauses = arrToBullets(data.key_clauses || []);
+      const risks = arrToBullets(data.critical_risks || []);
+      const score = (typeof data.compliance_score === 'number') ? `${data.compliance_score}/100` : 'Not clearly specified';
+
+      return [
+        `Agreement Type: ${docType}`,
+        `Purpose: ${purpose}`,
+        '',
+        'Executive Summary:',
+        exec,
+        '',
+        'Parties:',
+        parties,
+        '',
+        'Important Dates:',
+        dates,
+        '',
+        'Financial Terms:',
+        financial,
+        '',
+        'Roles and Responsibilities:',
+        roles,
+        '',
+        'Termination:',
+        termination,
+        '',
+        'Dispute Resolution:',
+        dispute,
+        '',
+        'Governing Law:',
+        governingLaw,
+        '',
+        'Key Clauses Present:',
+        keyClauses,
+        '',
+        'Risks:',
+        risks,
+        '',
+        `Compliance Score: ${score}`,
+      ].join('\n');
+    }
+
     form.onsubmit = async (e) => {
       e.preventDefault();
 
       const file = fileInput.files[0];
       if (!file) {
-        alert("Please select a file.");
+        alert('Please select a file.');
         return;
       }
 
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append('file', file);
 
-      summaryBox.innerText = "Generating summary, please wait...";
+      summaryBox.innerText = 'Generating summary, please wait...';
+      summaryBox.style.display = 'block';
+      summaryEditor.style.display = 'none';
+      summaryActions.style.display = 'none';
 
       try {
-        const res = await fetch("/upload", {
-          method: "POST",
+        const res = await fetch('/upload', {
+          method: 'POST',
           body: formData,
         });
 
-        const json = await res.json();
-        summaryBox.innerHTML = json.summary || " No summary returned.";
+        const rawText = await res.text();
+        let json = {};
+        try {
+          json = rawText ? JSON.parse(rawText) : {};
+        } catch (_) {
+          json = {};
+        }
+
+        if (!res.ok) {
+          summaryBox.innerText = json.error || rawText || 'Error generating summary.';
+          return;
+        }
+
+        const rendered = json.document_type
+          ? renderStructuredSummary(json)
+          : (json.summary || 'No summary returned.');
+
+        lastSummaryHtml = rendered;
+        summaryBox.textContent = rendered;
+        summaryActions.style.display = 'flex';
       } catch (err) {
-        summaryBox.innerText = "Error generating summary.";
+        summaryBox.innerText = 'Error generating summary.';
         console.error(err);
       }
+    };
+
+    editBtn.onclick = () => {
+      summaryEditor.value = summaryBox.innerText.trim();
+      summaryBox.style.display = 'none';
+      summaryEditor.style.display = 'block';
+      editBtn.style.display = 'none';
+      saveBtn.style.display = 'inline-block';
+      cancelBtn.style.display = 'inline-block';
+    };
+
+    saveBtn.onclick = () => {
+      const edited = summaryEditor.value.trim();
+      summaryBox.textContent = edited || 'No summary content.';
+      lastSummaryHtml = summaryBox.textContent;
+      summaryEditor.style.display = 'none';
+      summaryBox.style.display = 'block';
+      editBtn.style.display = 'inline-block';
+      saveBtn.style.display = 'none';
+      cancelBtn.style.display = 'none';
+    };
+
+    cancelBtn.onclick = () => {
+      summaryBox.textContent = lastSummaryHtml || 'No summary generated yet.';
+      summaryEditor.style.display = 'none';
+      summaryBox.style.display = 'block';
+      editBtn.style.display = 'inline-block';
+      saveBtn.style.display = 'none';
+      cancelBtn.style.display = 'none';
     };
   </script>
 </body>

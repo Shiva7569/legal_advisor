@@ -1,0 +1,689 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Agreement Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #e7e3c2; color: #333; }
+        .navbar { background: linear-gradient(135deg, #e6c78a 0%, #a16207 100%); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar h1 { font-size: 1.5em; }
+        .navbar a { color: white; text-decoration: none; padding: 5px 15px; background: rgba(255,255,255,0.2); border-radius: 5px; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h2 { font-size: 2em; margin-bottom: 10px; }
+
+        .step-indicator { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 25px; }
+        .step-chip { padding: 10px 8px; border: 1px solid #d9d9d9; border-radius: 8px; text-align: center; font-size: 0.85em; background: #fff; color: #444; }
+        .step-chip.active { border-color: #a16207; background: #fff3c4; color: #a16207; font-weight: 600; }
+        .step-chip.done { border-color: #2b8a3e; background: #e9f7ef; color: #2b8a3e; }
+
+        .form-section { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .wizard-step { display: none; }
+        .wizard-step.active { display: block; }
+        .section-title { color: #a16207; font-size: 1.3em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #a16207; }
+        .form-group { margin-bottom: 20px; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        label { display: block; margin-bottom: 8px; color: #333; font-weight: 500; }
+        .required { color: #e74c3c; }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        textarea,
+        select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 1em; font-family: inherit; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #a16207; box-shadow: 0 0 5px rgba(146,64,14,0.25); }
+        textarea { resize: vertical; min-height: 100px; }
+
+        .button-group { display: flex; gap: 15px; justify-content: center; margin-top: 25px; }
+        .wizard-buttons { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+        .hint-text { font-size: 0.9em; color: #667; margin-top: 6px; }
+
+        .btn { padding: 12px 30px; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; }
+        .btn-primary { background: #a16207; color: white; flex: 1; max-width: 220px; }
+        .btn-secondary { background: #f8f9fa; color: #333; border: 2px solid #ddd; }
+
+        .preview-section { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-top: 30px; display: none; }
+        .preview-section.show { display: block; }
+        .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #a16207; }
+        .preview-header h3 { color: #a16207; font-size: 1.3em; }
+        .export-buttons { display: flex; gap: 10px; }
+        .btn-export { padding: 8px 15px; background: #a16207; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.9em; }
+        .btn-export.editing { background: #2f855a; }
+
+        .agreement-preview { background: #f8f9fa; padding: 20px; border-radius: 5px; max-height: 500px; overflow-y: auto; font-size: 1em; line-height: 1.7; white-space: pre-wrap; word-wrap: break-word; font-family: "Times New Roman", Times, serif; text-align: justify; border: 1px solid #e7e7e7; }
+        .agreement-preview.editable { background: #fffdf2; border: 1px solid #d6bc5a; outline: none; }
+
+        .loading { display: none; text-align: center; padding: 20px; }
+        .loading.show { display: block; }
+        .spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #a16207; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg);} 100% { transform: rotate(360deg);} }
+
+        .error-message, .success-message { padding: 15px; border-radius: 5px; margin-bottom: 20px; display: none; }
+        .error-message { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .success-message { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error-message.show, .success-message.show { display: block; }
+
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+            .step-indicator { grid-template-columns: 1fr; }
+            .button-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1> Purchase Agreement</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;"><a href="/">Home</a><a href="/dashboard">Draft</a><a href="/summarization">Summarization</a><a href="/document_query">Document Query</a></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h2>Create Your Purchase Agreement</h2>
+            <p>Fill details step-by-step to generate a professional purchase contract</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage">Agreement generated successfully!</div>
+
+        <div class="step-indicator" id="stepIndicator">
+            <div class="step-chip active" data-step-chip="1">Step 1: Parties</div>
+            <div class="step-chip" data-step-chip="2">Step 2: Item</div>
+            <div class="step-chip" data-step-chip="3">Step 3: Payment</div>
+            <div class="step-chip" data-step-chip="4">Step 4: Review</div>
+        </div>
+
+        <form id="purchaseForm">
+            <input type="hidden" name="protection_level" value="enterprise">
+
+            <div class="form-section wizard-step active" data-step="1">
+                <div class="section-title"> Party Information</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="buyer_name">Buyer Name <span class="required">*</span></label>
+                        <input type="text" id="buyer_name" name="buyer_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="seller_name">Seller Name <span class="required">*</span></label>
+                        <input type="text" id="seller_name" name="seller_name" required>
+                    </div>
+                </div>
+                <div class="wizard-buttons">
+                    <button type="button" class="btn btn-secondary" disabled>Back</button>
+                    <button type="button" class="btn btn-primary" id="next1">Next</button>
+                </div>
+            </div>
+
+            <div class="form-section wizard-step" data-step="2">
+                <div class="section-title"> Item Details</div>
+                <div class="form-group">
+                    <label for="property_address">Property / Item Description <span class="required">*</span></label>
+                    <textarea id="property_address" name="property_address" required placeholder="Enter complete property address or detailed item description"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="purchase_price">Purchase Price <span class="required">*</span></label>
+                        <input type="number" id="purchase_price" name="purchase_price" required min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="closing_date">Closing Date <span class="required">*</span></label>
+                        <input type="date" id="closing_date" name="closing_date" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="earnest_money">Earnest Money <span class="required">*</span></label>
+                        <input type="number" id="earnest_money" name="earnest_money" required min="0" step="0.01" placeholder="e.g., 50000">
+                    </div>
+                    <div class="form-group">
+                        <label for="payment_terms">Payment Terms <span class="required">*</span></label>
+                        <input type="text" id="payment_terms" name="payment_terms" required placeholder="e.g., 20% deposit, balance at closing">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="bank_payment_details">Bank / Payment Details <span class="required">*</span></label>
+                    <textarea id="bank_payment_details" name="bank_payment_details" required placeholder="Beneficiary name, bank name, branch, account/UPI details, IFSC/SWIFT"></textarea>
+                </div>
+                <div class="wizard-buttons">
+                    <button type="button" class="btn btn-secondary" id="back2">Back</button>
+                    <button type="button" class="btn btn-primary" id="next2">Next</button>
+                </div>
+            </div>
+
+            <div class="form-section wizard-step" data-step="3">
+                <div class="section-title"> Payment and Jurisdiction</div>
+                <div class="form-group">
+                    <label for="governing_law">Governing Law <span class="required">*</span></label>
+                    <input type="text" id="governing_law" name="governing_law" required placeholder="e.g., Hyderabad, Telangana, India">
+                </div>
+                <div class="form-group">
+                    <label for="arbitration_jurisdiction">Arbitration / Jurisdiction (City, State, Country) <span class="required">*</span></label>
+                    <input type="text" id="arbitration_jurisdiction" name="arbitration_jurisdiction" required placeholder="e.g., Hyderabad, Telangana, India">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="financing_contingency_procedure">Financing Contingency Procedure <span class="required">*</span></label>
+                        <textarea id="financing_contingency_procedure" name="financing_contingency_procedure" required placeholder="Detailed procedure and timeline if financing is delayed or rejected"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="title_examination_period">Title Examination Period</label>
+                        <input type="text" id="title_examination_period" name="title_examination_period" placeholder="e.g., 10 business days">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="inspection_period">Inspection Period</label>
+                        <input type="text" id="inspection_period" name="inspection_period" placeholder="e.g., 10 business days">
+                    </div>
+                    <div class="form-group">
+                        <label for="warranty">Warranty / Seller Representations <span class="required">*</span></label>
+                        <textarea id="warranty" name="warranty" required placeholder="Detailed seller warranties, title representations, and compliance declarations"></textarea>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="warranty_period">Warranty Period <span class="required">*</span></label>
+                    <input type="text" id="warranty_period" name="warranty_period" required placeholder="e.g., 12 months from closing">
+                </div>
+                <div class="form-group">
+                    <label for="refund_policy">Refund Policy / Cancellation Conditions <span class="required">*</span></label>
+                    <textarea id="refund_policy" name="refund_policy" required placeholder="Conditions for refund, cancellation, and return of earnest money"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="risk_transfer">Risk Transfer Conditions</label>
+                    <input type="text" id="risk_transfer" name="risk_transfer" placeholder="When risk transfers from seller to buyer">
+                </div>
+                <div class="form-group">
+                    <label for="late_penalty">Late Delivery Penalty <span class="required">*</span></label>
+                    <input type="text" id="late_penalty" name="late_penalty" required placeholder="e.g., 1% per day of delay">
+                </div>
+                <div class="form-group">
+                    <label for="inspection_clause">Inspection Clause / Acceptance Criteria <span class="required">*</span></label>
+                    <textarea id="inspection_clause" name="inspection_clause" required placeholder="Detailed inspection rights, rejection process, cure period, and acceptance criteria"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="closing_costs_allocation">Closing Costs Allocation <span class="required">*</span></label>
+                    <textarea id="closing_costs_allocation" name="closing_costs_allocation" required placeholder="Specify who pays taxes, stamp duty, registration charges, and legal fees"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="failed_title_exam_consequences">Consequences of Failed Title Examination <span class="required">*</span></label>
+                    <textarea id="failed_title_exam_consequences" name="failed_title_exam_consequences" required placeholder="Define cure timeline, buyer exit rights, and earnest money refund consequences"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="dispute_resolution">Dispute Resolution</label>
+                    <textarea id="dispute_resolution" name="dispute_resolution" placeholder="e.g., negotiation followed by arbitration"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="liability_terms">Liability / Indemnity Terms <span class="required">*</span></label>
+                    <textarea id="liability_terms" name="liability_terms" required placeholder="Define liability caps, exclusions, indemnity scope, and claim process"></textarea>
+                </div>
+                <div class="wizard-buttons">
+                    <button type="button" class="btn btn-secondary" id="back3">Back</button>
+                    <button type="button" class="btn btn-primary" id="next3">Next</button>
+                </div>
+            </div>
+
+            <div class="form-section wizard-step" data-step="4">
+                <div class="section-title"> Review and Generate</div>
+                <p class="hint-text">Review inputs and click generate.</p>
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Generate Agreement</button>
+                    <button type="reset" class="btn btn-secondary">Clear Form</button>
+                </div>
+                <div class="wizard-buttons">
+                    <button type="button" class="btn btn-secondary" id="back4">Back</button>
+                    <span></span>
+                </div>
+            </div>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #a16207;">Generating your purchase agreement...</p>
+        </div>
+
+        <div class="preview-section" id="previewSection">
+            <div class="preview-header">
+                <h3> Generated Agreement Preview</h3>
+                <div class="export-buttons">
+                    <button class="btn-export" id="toggleEditBtn" onclick="toggleEditAgreement()"> Edit Contract</button>
+                    <button class="btn-export" onclick="exportAgreement('docx')"> Download DOCX</button>
+                    <button class="btn-export" onclick="exportAgreement('pdf')"> Download PDF</button>
+                </div>
+            </div>
+            <div class="agreement-preview" id="agreementPreview"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('purchaseForm');
+        const previewSection = document.getElementById('previewSection');
+        const agreementPreview = document.getElementById('agreementPreview');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const steps = Array.from(document.querySelectorAll('.wizard-step'));
+        const chips = Array.from(document.querySelectorAll('[data-step-chip]'));
+        const toggleEditBtn = document.getElementById('toggleEditBtn');
+
+        let currentStep = 1;
+        let currentAgreement = null;
+        let isEditingAgreement = false;
+        const STORAGE_KEY = `${form.id}_draft_values`;
+        const GLOBAL_STORAGE_KEY = 'legal_form_memory_v1';
+        const GLOBAL_HISTORY_KEY = 'legal_form_history_v1';
+
+        function getTodayIsoDate() {
+            const now = new Date();
+            const local = new Date(now.getTime() - (now.getTimezoneOffset() * 60000));
+            return local.toISOString().split('T')[0];
+        }
+
+        function applyDateConstraints() {
+            const today = getTodayIsoDate();
+            const dateInputs = Array.from(form.querySelectorAll('input[type="date"]'));
+            dateInputs.forEach((input) => {
+                input.min = today;
+                if (input.value && input.value < today) {
+                    input.value = '';
+                }
+            });
+        }
+
+        
+                function persistFormValues() {
+            const data = {};
+            const globalData = {};
+            Array.from(form.elements).forEach((el) => {
+                if (!el.name) return;
+                if (el.type === 'password' || el.type === 'file') return;
+                if ((el.type === 'checkbox' || el.type === 'radio')) {
+                    data[el.name] = el.checked;
+                    globalData[el.name] = el.checked;
+                    return;
+                }
+                data[el.name] = el.value;
+                if (String(el.value || '').trim()) {
+                    globalData[el.name] = el.value;
+                }
+            });
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                const existing = JSON.parse(localStorage.getItem(GLOBAL_STORAGE_KEY) || '{}');
+                localStorage.setItem(GLOBAL_STORAGE_KEY, JSON.stringify({ ...existing, ...globalData }));
+            } catch (e) {
+                // Ignore storage errors.
+            }
+        }
+        function restoreFormValues() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                Object.entries(data).forEach(([name, value]) => {
+                    const fields = form.querySelectorAll(`[name="${name}"]`);
+                    fields.forEach((field) => {
+                        if (field.type === 'checkbox' || field.type === 'radio') {
+                            field.checked = Boolean(value);
+                        } else if (typeof value === 'string') {
+                            field.value = value;
+                        }
+                    });
+                });
+            } catch (e) {
+                // Ignore parse errors.
+            }
+        }
+        
+        let suggestionCard = null;
+        let suggestionTarget = null;
+
+        function ensureSuggestionCard() {
+            if (suggestionCard) return suggestionCard;
+            suggestionCard = document.createElement('div');
+            suggestionCard.style.position = 'absolute';
+            suggestionCard.style.zIndex = '9999';
+            suggestionCard.style.minWidth = '280px';
+            suggestionCard.style.maxWidth = '460px';
+            suggestionCard.style.background = '#ffffff';
+            suggestionCard.style.border = '1px solid #e5e7eb';
+            suggestionCard.style.borderRadius = '10px';
+            suggestionCard.style.boxShadow = '0 8px 24px rgba(0,0,0,0.12)';
+            suggestionCard.style.padding = '10px 12px';
+            suggestionCard.style.display = 'none';
+            suggestionCard.style.cursor = 'pointer';
+            document.body.appendChild(suggestionCard);
+            return suggestionCard;
+        }
+
+        function hideSuggestionCard() {
+            if (!suggestionCard) return;
+            suggestionCard.style.display = 'none';
+            suggestionCard.innerHTML = '';
+            suggestionTarget = null;
+        }
+
+        function getStoredCandidates(name) {
+            if (!name) return [];
+            const result = [];
+            const seen = new Set();
+
+            const pushValue = (val) => {
+                if (typeof val !== 'string') return;
+                const t = val.trim();
+                if (!t || seen.has(t)) return;
+                seen.add(t);
+                result.push(t);
+            };
+
+            try {
+                const localData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                const globalData = JSON.parse(localStorage.getItem(GLOBAL_STORAGE_KEY) || '{}');
+                const history = JSON.parse(localStorage.getItem(GLOBAL_HISTORY_KEY) || '{}');
+
+                pushValue(localData[name]);
+                const histValues = Array.isArray(history[name]) ? history[name] : [];
+                histValues.forEach(pushValue);
+                pushValue(globalData[name]);
+            } catch (e) {
+                // Ignore parse errors.
+            }
+
+            return result.slice(0, 8);
+        }
+
+        function showSuggestionCard(target, values) {
+            const list = Array.isArray(values) ? values : [];
+            if (!list.length) {
+                hideSuggestionCard();
+                return;
+            }
+
+            const card = ensureSuggestionCard();
+            suggestionTarget = target;
+            card.style.cursor = 'default';
+
+            const rows = list.map((value, idx) => {
+                const preview = value.length > 140 ? (value.slice(0, 140) + '...') : value;
+                return `<div data-suggestion-idx="${idx}" style="padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-top:4px;line-height:1.35;">${preview}</div>`;
+            }).join('');
+
+            card.innerHTML = `
+                <div style="font-size:12px;color:#6b7280;margin-bottom:6px;">Saved info</div>
+                <div style="max-height:220px;overflow:auto;">${rows}</div>
+                <div style="margin-top:8px;font-size:12px;color:#2563eb;">Click any value to fill this field</div>
+            `;
+
+            const rect = target.getBoundingClientRect();
+            card.style.left = `${window.scrollX + rect.left}px`;
+            card.style.top = `${window.scrollY + rect.bottom + 6}px`;
+            card.style.display = 'block';
+
+            card.onclick = (e) => {
+                const row = e.target.closest('[data-suggestion-idx]');
+                if (!row || !suggestionTarget) return;
+                const idx = Number(row.getAttribute('data-suggestion-idx'));
+                const selected = list[idx];
+                if (!selected) return;
+                suggestionTarget.value = selected;
+                suggestionTarget.dispatchEvent(new Event('input', { bubbles: true }));
+                persistFormValues();
+                hideSuggestionCard();
+            };
+        }
+
+        function applyValueOnFocus(target) {
+            if (!target || !target.name) return;
+            if (target.type === 'password' || target.type === 'file') return;
+
+            const candidates = getStoredCandidates(target.name);
+            if (!candidates.length) {
+                hideSuggestionCard();
+                return;
+            }
+            showSuggestionCard(target, candidates);
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!suggestionCard || suggestionCard.style.display === 'none') return;
+            if (suggestionCard.contains(e.target)) return;
+            if (e.target && form.contains(e.target)) return;
+            hideSuggestionCard();
+        });
+        function renderStep() {
+            steps.forEach((stepEl) => {
+                const stepNum = Number(stepEl.getAttribute('data-step'));
+                stepEl.classList.toggle('active', stepNum === currentStep);
+            });
+            chips.forEach((chip) => {
+                const stepNum = Number(chip.getAttribute('data-step-chip'));
+                chip.classList.toggle('active', stepNum === currentStep);
+                chip.classList.toggle('done', stepNum < currentStep);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function validateCurrentStep() {
+            const currentStepEl = document.querySelector(`.wizard-step[data-step="${currentStep}"]`);
+            if (!currentStepEl) return true;
+            const requiredFields = Array.from(currentStepEl.querySelectorAll('[required]'));
+            const errors = [];
+
+            requiredFields.forEach((field) => {
+                if (!field.value || !field.value.trim()) {
+                    const label = document.querySelector(`label[for="${field.id}"]`);
+                    const name = label ? label.textContent.replace('*', '').trim() : field.name;
+                    errors.push(`${name} is required`);
+                }
+            });
+
+            const today = getTodayIsoDate();
+            const dateFields = Array.from(currentStepEl.querySelectorAll('input[type="date"]'));
+            dateFields.forEach((field) => {
+                if (field.value && field.value < today) {
+                    const label = document.querySelector(`label[for="${field.id}"]`);
+                    const name = label ? label.textContent.replace('*', '').trim() : field.name;
+                    errors.push(`${name} cannot be in the past`);
+                }
+            });
+
+            if (errors.length > 0) {
+                showError(errors);
+                return false;
+            }
+            return true;
+        }
+
+        function goToStep(stepNum) {
+            currentStep = Math.max(1, Math.min(4, stepNum));
+            renderStep();
+        }
+
+        document.getElementById('next1').addEventListener('click', () => { if (validateCurrentStep()) goToStep(2); });
+        document.getElementById('next2').addEventListener('click', () => { if (validateCurrentStep()) goToStep(3); });
+        document.getElementById('next3').addEventListener('click', () => { if (validateCurrentStep()) goToStep(4); });
+        document.getElementById('back2').addEventListener('click', () => goToStep(1));
+        document.getElementById('back3').addEventListener('click', () => goToStep(2));
+        document.getElementById('back4').addEventListener('click', () => goToStep(3));
+
+        form.addEventListener('input', persistFormValues);
+        form.addEventListener('change', persistFormValues);
+        form.addEventListener('focusin', (e) => applyValueOnFocus(e.target));
+        applyDateConstraints();
+        // Do not auto-fill on page load; show suggestions only on field focus.
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!validateCurrentStep()) return;
+
+            errorMessage.classList.remove('show');
+            successMessage.classList.remove('show');
+            clearFieldHighlights();
+            const data = Object.fromEntries(new FormData(form));
+            loading.classList.add('show');
+
+            try {
+                const response = await fetch('/api/purchase/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    persistFormValues();
+                    currentAgreement = { text: result.agreement, type: result.type, protection_level: result.protection_level };
+                    isEditingAgreement = false;
+                    agreementPreview.textContent = result.agreement;
+                    agreementPreview.setAttribute('contenteditable', 'false');
+                    agreementPreview.classList.remove('editable');
+                    toggleEditBtn.textContent = ' Edit Contract';
+                    toggleEditBtn.classList.remove('editing');
+                    previewSection.classList.add('show');
+                    successMessage.textContent = 'Agreement generated successfully!';
+                    successMessage.classList.add('show');
+                    window.scrollTo(0, document.body.scrollHeight);
+                } else {
+                    showError(result.errors || result.error || 'Failed to generate agreement', result.field_errors || {});
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            } finally {
+                loading.classList.remove('show');
+            }
+        });
+
+        form.addEventListener('reset', () => {
+            clearFieldHighlights();
+            errorMessage.classList.remove('show');
+            successMessage.classList.remove('show');
+            previewSection.classList.remove('show');
+            agreementPreview.textContent = '';
+            agreementPreview.setAttribute('contenteditable', 'false');
+            agreementPreview.classList.remove('editable');
+            currentAgreement = null;
+            isEditingAgreement = false;
+            hideSuggestionCard();
+            localStorage.removeItem(STORAGE_KEY);
+            if (toggleEditBtn) {
+                toggleEditBtn.textContent = ' Edit Contract';
+                toggleEditBtn.classList.remove('editing');
+            }
+            goToStep(1);
+        });
+        function clearFieldHighlights() {
+            form.querySelectorAll('.field-error-text').forEach((el) => el.remove());
+            form.querySelectorAll('.error-input').forEach((el) => {
+                el.classList.remove('error-input');
+                el.style.border = '';
+                el.style.backgroundColor = '';
+            });
+        }
+
+        function highlightFieldErrors(fieldErrors) {
+            Object.entries(fieldErrors || {}).forEach(([fieldName, messages]) => {
+                const field = form.querySelector(`[name="${fieldName}"]`);
+                if (!field) return;
+
+                field.classList.add('error-input');
+                field.style.border = '2px solid #dc2626';
+                field.style.backgroundColor = '#fef2f2';
+
+                const hint = document.createElement('div');
+                hint.className = 'field-error-text';
+                hint.style.color = '#b91c1c';
+                hint.style.fontSize = '0.85rem';
+                hint.style.marginTop = '4px';
+                hint.textContent = Array.isArray(messages) && messages.length ? messages[0] : 'Invalid value';
+                field.insertAdjacentElement('afterend', hint);
+            });
+
+            const firstInvalid = form.querySelector('.error-input');
+            if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstInvalid.focus();
+            }
+        }
+
+        function showError(errors, fieldErrors = {}) {
+            clearFieldHighlights();
+            highlightFieldErrors(fieldErrors);
+            if (Array.isArray(errors)) {
+                errorMessage.innerHTML = '<strong>Errors:</strong><ul><li>' + errors.join('</li><li>') + '</li></ul>';
+            } else {
+                errorMessage.textContent = errors;
+            }
+            errorMessage.classList.add('show');
+        }
+
+        window.toggleEditAgreement = function toggleEditAgreement() {
+            if (!currentAgreement) {
+                alert('No agreement generated yet');
+                return;
+            }
+            if (!isEditingAgreement) {
+                isEditingAgreement = true;
+                agreementPreview.setAttribute('contenteditable', 'true');
+                agreementPreview.classList.add('editable');
+                toggleEditBtn.textContent = ' Save Changes';
+                toggleEditBtn.classList.add('editing');
+                agreementPreview.focus();
+                return;
+            }
+            isEditingAgreement = false;
+            agreementPreview.setAttribute('contenteditable', 'false');
+            agreementPreview.classList.remove('editable');
+            toggleEditBtn.textContent = ' Edit Contract';
+            toggleEditBtn.classList.remove('editing');
+            currentAgreement.text = agreementPreview.textContent;
+            successMessage.textContent = 'Contract changes saved. You can now download the updated DOCX or PDF.';
+            successMessage.classList.add('show');
+        }
+
+        window.exportAgreement = async function exportAgreement(format) {
+            if (!currentAgreement) {
+                alert('No agreement generated yet');
+                return;
+            }
+            if (isEditingAgreement) currentAgreement.text = agreementPreview.textContent;
+
+            try {
+                loading.classList.add('show');
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ agreement: currentAgreement.text, format: format, type: currentAgreement.type })
+                });
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `purchase_agreement.${format === 'pdf' ? 'pdf' : 'docx'}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('Export failed');
+                }
+            } catch (error) {
+                alert('Error exporting: ' + error.message);
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

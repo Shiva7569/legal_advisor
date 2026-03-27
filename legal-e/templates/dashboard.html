@@ -1,0 +1,333 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agreement Dashboard - Legal Contract Builder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e7e3c2;
+            color: #333;
+        }
+        
+        .navbar {
+            background: #fef3c7;
+            color: #a16207;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(146, 64, 14, 0.12);
+        }
+        
+        .navbar h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .nav-links a {
+            color: #5b4531;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #fff8d8;
+            border: 1px solid #d6b979;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            background: #fef3c7;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .page-header h2 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .page-header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .agreement-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(146, 64, 14, 0.12);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .agreement-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(146, 64, 14, 0.18);
+            border-color: #a16207;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #e6c78a 0%, #a16207 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .card-header h3 {
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+
+        .card-icon {
+            font-size: 2.3em;
+            margin-bottom: 10px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-body p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            min-height: 60px;
+        }
+
+        .card-features {
+            background: #fff8d8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            color: #5b4531;
+        }
+
+        .card-features ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .card-features li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .card-features li:before {
+            content: ">";
+            position: absolute;
+            left: 0;
+            color: #a16207;
+            font-weight: bold;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #a16207;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s ease;
+            width: auto;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background: #92400e;
+        }
+        
+        .footer {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+            border-top: 1px solid #ddd;
+            margin-top: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header h2 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Legal Contract Builder</h1>
+        <p>Select Your Agreement Type</p>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Draft</a>
+            <a href="/summarization">Summarization</a>
+            <a href="/document_query">Document Query</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="page-header">
+            <h2>Select Agreement Type</h2>
+            <p>Choose an agreement type. After selecting, you will be guided through the required questions.</p>
+        </div>
+
+        <div class="grid">
+            <div class="agreement-card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></div>
+                    <h3>Employment Agreement</h3>
+                </div>
+                <div class="card-body">
+                    <p>Create employment contracts with role, salary, benefits, and working terms.</p>
+                    <div class="card-features">
+                        <ul>
+                            <li>Role and compensation</li>
+                            <li>Working hours and leave</li>
+                            <li>Termination and notice</li>
+                        </ul>
+                    </div>
+                    <a href="/employment" class="btn">Create Employment Agreement</a>
+                </div>
+            </div>
+
+            <div class="agreement-card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fa-solid fa-user-secret" aria-hidden="true"></i></div>
+                    <h3>NDA</h3>
+                </div>
+                <div class="card-body">
+                    <p>Protect confidential information between disclosing and receiving parties.</p>
+                    <div class="card-features">
+                        <ul>
+                            <li>Confidential information scope</li>
+                            <li>Usage restrictions</li>
+                            <li>Breach remedies</li>
+                        </ul>
+                    </div>
+                    <a href="/nda" class="btn">Create NDA</a>
+                </div>
+            </div>
+
+            <div class="agreement-card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fa-solid fa-handshake" aria-hidden="true"></i></div>
+                    <h3>Service Agreement</h3>
+                </div>
+                <div class="card-body">
+                    <p>Define scope of services, timelines, payment terms, and deliverables.</p>
+                    <div class="card-features">
+                        <ul>
+                            <li>Scope and deliverables</li>
+                            <li>Payment schedule</li>
+                            <li>Performance obligations</li>
+                        </ul>
+                    </div>
+                    <a href="/service" class="btn">Create Service Agreement</a>
+                </div>
+            </div>
+
+            <div class="agreement-card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fa-solid fa-building" aria-hidden="true"></i></div>
+                    <h3>Partnership Agreement</h3>
+                </div>
+                <div class="card-body">
+                    <p>Set partnership terms, contributions, management rights, and profit split.</p>
+                    <div class="card-features">
+                        <ul>
+                            <li>Capital contribution</li>
+                            <li>Profit and loss sharing</li>
+                            <li>Dispute and dissolution terms</li>
+                        </ul>
+                    </div>
+                    <a href="/partnership" class="btn">Create Partnership Agreement</a>
+                </div>
+            </div>
+
+            <div class="agreement-card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fa-solid fa-house" aria-hidden="true"></i></div>
+                    <h3>Lease Agreement</h3>
+                </div>
+                <div class="card-body">
+                    <p>Create residential or commercial lease agreements with clear obligations.</p>
+                    <div class="card-features">
+                        <ul>
+                            <li>Rent and security deposit</li>
+                            <li>Property and term details</li>
+                            <li>Maintenance and termination</li>
+                        </ul>
+                    </div>
+                    <a href="/lease" class="btn">Create Lease Agreement</a>
+                </div>
+            </div>
+
+            <div class="agreement-card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i></div>
+                    <h3>Purchase Agreement</h3>
+                </div>
+                <div class="card-body">
+                    <p>Document sale and purchase transactions with price, terms, and delivery.</p>
+                    <div class="card-features">
+                        <ul>
+                            <li>Purchase price and payment terms</li>
+                            <li>Delivery and acceptance</li>
+                            <li>Warranties and risk transfer</li>
+                        </ul>
+                    </div>
+                    <a href="/purchase" class="btn">Create Purchase Agreement</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Legal Notice:</strong> These templates provide general guidance and should be reviewed by a qualified attorney for your specific situation.</p>
+            <p>All agreements include enterprise-grade legal protective clauses including indemnification, limitation of liability, confidentiality, and more.</p>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

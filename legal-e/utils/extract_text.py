@@ -11,11 +11,28 @@ try:
 except Exception:
     Document = None
 
-try:
-    from transformers import pipeline
-    ner_pipeline = pipeline("ner", grouped_entities=True)
-except Exception:
-    ner_pipeline = None
+# Lazy load transformers to avoid Python 3.13 compatibility issues
+_pipeline_func = None
+_ner_pipeline = None
+_pipeline_loaded = False
+
+def _load_ner_pipeline():
+    global _pipeline_func, _ner_pipeline, _pipeline_loaded
+    if _pipeline_loaded:
+        return _ner_pipeline
+    
+    _pipeline_loaded = True
+    try:
+        from transformers import pipeline
+        _pipeline_func = pipeline
+        _ner_pipeline = pipeline("ner", grouped_entities=True)
+    except Exception:
+        _ner_pipeline = None
+    
+    return _ner_pipeline
+
+# For backward compatibility, create a callable that lazy-loads
+ner_pipeline = None
 
 # ✅ Function 1: Extract text from PDF or DOCX
 def extract_text_from_file(file_path):
@@ -65,12 +82,13 @@ def extract_entities(filepath):
 
     # Run NER
     try:
-        if ner_pipeline is None:
+        ner_pipe = _load_ner_pipeline()
+        if ner_pipe is None:
             # Simple fallback: return basic capitalized words as PERSON/ORG
             words = set([w.strip(".,") for w in text.split() if w.istitle()][:50])
             entities = [{"entity_group": "MISC", "word": w} for w in words]
         else:
-            entities = ner_pipeline(text)
+            entities = ner_pipe(text)
     except Exception as e:
         return f"⚠️ Named Entity Recognition failed: {str(e)}"
 

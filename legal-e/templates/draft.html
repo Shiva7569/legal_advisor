@@ -1,610 +1,236 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contract Drafting | Legal-E</title>
-  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #FFB366; /* light orange accent */
-      --primary-dark: #FF9933; /* darker accent */
-      --secondary: #FFD166; /* soft yellow accent */
-      --light-bg: #FFFAEB; /* light yellow page bg */
-    }
-    
-    * { transition: all 0.3s ease; }
-    
-    body { 
-      background-color: var(--light-bg);
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      min-height: 100vh;
-    }
-    
-    .nav-link { color: #333; font-weight: 500; }
-    .nav-link:hover { color: var(--primary); transform: translateY(-2px); }
-    
-    .btn-primary { 
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-    }
-    .btn-primary:hover { 
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
-    }
-    
-    .btn-secondary { 
-      background: linear-gradient(135deg, var(--secondary) 0%, #b45309 100%);
-      box-shadow: 0 4px 15px rgba(217, 119, 6, 0.3);
-    }
-    .btn-secondary:hover { 
-      transform: translateY(-3px);
-      box-shadow: 0 8px 25px rgba(217, 119, 6, 0.4);
-    }
-    
-    .field-group { margin-bottom: 1.5rem; }
-    
-    .form-input { 
-      border: 2px solid #ddd;
-      border-radius: 0.75rem;
-      padding: 0.875rem;
-      width: 100%;
-      background: rgba(255,255,255,0.95);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    }
-    .form-input:focus { 
-      outline: none;
-      border-color: var(--primary);
-      background: rgba(255,255,255,0.99);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-      transform: translateY(-1px);
-    }
-    
-    .form-label { 
-      font-weight: 700;
-      margin-bottom: 0.65rem;
-      color: #374151;
-      display: block;
-    }
-    
-    .tabs { 
-      display: flex;
-      gap: 1rem;
-      margin-bottom: 2.5rem;
-      border-bottom: 3px solid #e5e7eb;
-    }
-    
-    .tab-btn { 
-      padding: 1rem 1.75rem;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-weight: 700;
-      color: #9ca3af;
-      border-bottom: 4px solid transparent;
-      position: relative;
-    }
-    
-    .tab-btn.active { 
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-    }
-    
-    .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
-    
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    
-    .spinner { 
-      border: 4px solid #f0f0f0;
-      border-top: 4px solid var(--primary);
-      border-radius: 50%;
-      width: 2.5rem;
-      height: 2.5rem;
-      animation: spin 1s linear infinite;
-      margin: 1.5rem auto;
-    }
-    
-    @keyframes spin { 
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    
-    .draft-box { 
-      background: linear-gradient(to right, #fafafa 0%, #ffffff 100%);
-      border: 2px solid #d4af37;
-      border-radius: 0.75rem;
-      padding: 2.5rem;
-      margin-top: 2rem;
-      max-height: 600px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      line-height: 1.8;
-      font-family: "Courier New", monospace;
-      font-size: 0.95rem;
-      color: #333;
-      box-shadow: 0 10px 30px rgba(146, 64, 14, 0.1);
-    }
-    
-    .success-msg { 
-      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-      border-left: 4px solid #10b981;
-      color: #065f46;
-      padding: 1.25rem;
-      border-radius: 0.5rem;
-      margin-top: 1rem;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
-    }
-    
-    .error-msg { 
-      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-      border-left: 4px solid #ef4444;
-      color: #7f1d1d;
-      padding: 1.25rem;
-      border-radius: 0.5rem;
-      margin-top: 1rem;
-      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
-    }
-    
-    .contract-grid { 
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2rem;
-      margin-bottom: 3rem;
-    }
-    
-    @media (max-width: 1024px) {
-      .contract-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-    
-    @media (max-width: 640px) {
-      .contract-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    
-    .contract-card {
-      background: linear-gradient(135deg, #fef9f3 0%, #f5f0e8 100%);
-      background-image: 
-        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="card-pattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="2" fill="rgba(146,64,14,0.08)"/></pattern></defs><rect width="100" height="100" fill="url(%23card-pattern)"/></svg>'),
-        linear-gradient(135deg, #fef9f3 0%, #f5f0e8 100%);
-      background-size: auto, 100% 100%;
-      border-radius: 1rem;
-      padding: 2rem;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      border: 2px solid #ddd;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-    }
-    
-    .contract-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, var(--primary), var(--secondary));
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.4s ease;
-    }
-    
-    .contract-card:hover {
-      transform: translateY(-12px) scale(1.03);
-      box-shadow: 0 20px 40px rgba(146, 64, 14, 0.2), 0 0 1px rgba(146, 64, 14, 0.3);
-      border: 2px solid var(--primary);
-      background: linear-gradient(135deg, #fff5ed 0%, #f9f1e8 100%);
-    }
-    
-    .contract-card:hover::before {
-      transform: scaleX(1);
-    }
-    
-    .contract-card:hover .card-icon {
-      transform: scale(1.2) rotateY(360deg);
-    }
-    
-    .contract-card:hover .card-title {
-      color: var(--primary);
-    }
-    
-    .card-icon {
-      font-size: 3rem;
-      margin-bottom: 1rem;
-      display: none;
-      transition: transform 0.6s ease;
-    }
-    
-    .card-title {
-      font-weight: 700;
-      font-size: 1.25rem;
-      color: #1f2937;
-      transition: color 0.3s ease;
-      margin-bottom: 0.5rem;
-    }
-    
-    .card-subtitle {
-      font-size: 0.85rem;
-      color: #9ca3af;
-    }
-    
-    .page-header {
-      background: linear-gradient(135deg, #8b5a2b 0%, #92400e 100%);
-      color: white;
-      padding: 2rem 0;
-      margin-bottom: 2rem;
-      box-shadow: 0 4px 15px rgba(146, 64, 14, 0.5);
-      border-bottom: 3px solid #d4af37;
-    }
-    
-    .header-content {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 2rem;
-    }
-    
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: white;
-      text-decoration: none;
-      margin-bottom: 1rem;
-      font-weight: 600;
-      transition: all 0.3s ease;
-    }
-    
-    .back-btn:hover {
-      transform: translateX(-5px);
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Draft | Legal-E</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" />
 </head>
-<body class="min-h-screen">
-  <nav class="flex justify-between items-center px-8 py-6 bg-yellow-100 shadow-lg sticky top-0 z-50">
-    <h1 class="text-3xl font-extrabold text-yellow-800">⚖️ Legal-E</h1>
+<body class="min-h-screen bg-gradient-to-br from-yellow-50 to-amber-100">
+  <nav class="flex justify-between items-center px-8 py-6 bg-yellow-100 shadow-md sticky top-0 z-50">
+    <h1 class="text-3xl font-extrabold text-yellow-800">⚖️ AI-Powered Legal Advisor</h1>
     <ul class="flex space-x-8 text-lg font-medium text-gray-800">
-      <li><a class="nav-link" href="/">Home</a></li>
-      <li><a class="nav-link" href="/summarization">Summarisation</a></li>
-      <li><a class="nav-link" href="/document_query">Document Query</a></li>
-      <li><a class="nav-link font-bold text-yellow-800" href="/draft">Draft</a></li>
+      <li><a class="hover:text-yellow-700" href="/">Home</a></li>
+      <li><a class="hover:text-yellow-700" href="/summarization">Summarisation</a></li>
+      <li><a class="hover:text-yellow-700" href="/document_query">Document Query</a></li>
+      <li><a class="font-bold text-yellow-800" href="/draft">Draft</a></li>
+      <li><a class="hover:text-yellow-700" href="/logout">Logout</a></li>
     </ul>
   </nav>
 
-  <div id="contractSelectionPage">
-    <div class="max-w-7xl mx-auto px-6 py-16">
-      <div class="text-center mb-16">
-        <h1 style="color: #92400e; font-size: 3rem; font-weight: 800; margin-bottom: 1rem;">Contract Drafting Studio</h1>
-        <p style="color: #666; font-size: 1.25rem;">Select a contract type to get started</p>
-      </div>
-      
-      <div class="contract-grid" id="contractGrid"></div>
-    </div>
-  </div>
+  <main class="max-w-6xl mx-auto px-4 py-10">
+    <h2 class="text-4xl font-extrabold text-gray-800 mb-2">Contract Drafting</h2>
+    <p class="text-gray-600 mb-6">Select agreement type, fill fields, and generate a draft in the same app (port 5000).</p>
 
-  <div id="contractDetailPage" style="display: none;">
-    <div class="page-header">
-      <div class="header-content">
-        <a class="back-btn" href="#" onclick="backToSelection(); return false;">
-          <i class="fas fa-arrow-left"></i> Back to Contracts
-        </a>
-        <h1 class="text-4xl font-extrabold flex items-center gap-3">
-          <span id="detailPageIcon" style="font-size: 2.5rem;"></span>
-          <span id="detailPageTitle"></span>
-        </h1>
+    <div id="msg" class="hidden mb-4 p-3 rounded"></div>
+
+    <div class="bg-white rounded-xl shadow p-6 mb-6">
+      <label class="block text-sm font-semibold text-gray-700 mb-2">Agreement Type</label>
+      <select id="contractType" class="w-full border rounded-lg px-3 py-2 mb-4">
+        <option value="">Choose type...</option>
+      </select>
+
+      <form id="fieldsForm" class="grid grid-cols-1 md:grid-cols-2 gap-4"></form>
+
+      <div class="mt-6 flex gap-3">
+        <button id="generateBtn" class="bg-yellow-700 hover:bg-yellow-800 text-white px-5 py-2 rounded font-semibold">Generate Draft</button>
+        <button id="downloadDocxBtn" class="bg-amber-700 hover:bg-amber-800 text-white px-5 py-2 rounded font-semibold" disabled>Download DOCX</button>
+        <button id="downloadPdfBtn" class="bg-gray-700 hover:bg-gray-800 text-white px-5 py-2 rounded font-semibold" disabled>Download PDF</button>
       </div>
     </div>
 
-    <main class="max-w-6xl mx-auto px-6 py-12">
-      <div class="tabs">
-        <button class="tab-btn active" onclick="showTab(event, 'guided')">📋 Guided Form</button>
-        <button class="tab-btn" onclick="showTab(event, 'freeform')">✍️ Freeform Prompt</button>
-      </div>
-
-      <div id="guided" class="tab-content active">
-        <form id="guidedForm">
-          <div id="fieldsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"></div>
-          <button type="submit" class="btn-primary text-white px-8 py-4 rounded-lg font-semibold w-full text-lg">
-            <i class="fas fa-wand-magic-sparkles mr-2"></i> Generate Contract
-          </button>
-        </form>
-      </div>
-
-      <div id="freeform" class="tab-content">
-        <form id="freeformForm">
-          <div class="field-group">
-            <label class="form-label">Contract Description</label>
-            <textarea id="promptInput" class="form-input" rows="8" placeholder="E.g., Create a comprehensive NDA between two technology companies..."></textarea>
-          </div>
-          <button type="submit" class="btn-primary text-white px-8 py-4 rounded-lg font-semibold w-full text-lg">
-            <i class="fas fa-wand-magic-sparkles mr-2"></i> Generate Contract
-          </button>
-        </form>
-      </div>
-
-      <div id="draftSection" style="display: none;">
-        <div class="mt-12">
-          <h3 style="color: #92400e; font-size: 1.875rem; font-weight: 700; margin-bottom: 1.5rem;">✅ Generated Contract</h3>
-          <div id="draftOutput" class="draft-box"></div>
-          <div class="mt-8 flex gap-4 flex-wrap">
-            <button id="copyBtn" class="btn-secondary text-white px-6 py-3 rounded-lg font-semibold flex items-center gap-2">
-              <i class="fas fa-copy"></i> Copy to Clipboard
-            </button>
-            <button id="downloadBtn" class="btn-secondary text-white px-6 py-3 rounded-lg font-semibold flex items-center gap-2">
-              <i class="fas fa-download"></i> Download as DOCX
-            </button>
-            <button onclick="backToSelection()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold flex items-center gap-2">
-              <i class="fas fa-home"></i> Create Another
-            </button>
-          </div>
-          <div id="message"></div>
-        </div>
-      </div>
-
-      <div id="loading" style="display: none; text-align: center;">
-        <p class="text-lg text-gray-700 mb-4">🔄 Generating your contract...</p>
-        <div class="spinner"></div>
-      </div>
-    </main>
-  </div>
+    <div class="bg-white rounded-xl shadow p-6">
+      <h3 class="text-xl font-bold text-gray-800 mb-3">Generated Draft</h3>
+      <pre id="draftOutput" class="whitespace-pre-wrap text-sm text-gray-800 bg-yellow-50 border rounded p-4 min-h-[220px]">No draft generated yet.</pre>
+    </div>
+  </main>
 
   <script>
-    const contractTypes = {
-      nda: { 
-        name: "Non-Disclosure Agreement", 
-        icon: "🔐",
-        description: "Confidentiality & Information Protection",
-        color: "#1e40af",
-        fields: [
-          {name:"disclosing_party",label:"Disclosing Party"},
-          {name:"receiving_party",label:"Receiving Party"},
-          {name:"effective_date",label:"Effective Date"},
-          {name:"term_years",label:"Term (years)"},
-          {name:"disclosure_context",label:"Purpose"}
-        ] 
-      },
-      employment: { 
-        name: "Employment Agreement", 
-        icon: "👔",
-        description: "Employment Terms & Conditions",
-        color: "#059669",
-        fields: [
-          {name:"employer",label:"Employer"},
-          {name:"employee",label:"Employee"},
-          {name:"position",label:"Position"},
-          {name:"start_date",label:"Start Date"},
-          {name:"salary",label:"Salary"},
-          {name:"benefits",label:"Benefits"}
-        ] 
-      },
-      service: { 
-        name: "Service Agreement", 
-        icon: "🤝",
-        description: "Service Delivery & Payment Terms",
-        color: "#7c3aed",
-        fields: [
-          {name:"service_provider",label:"Service Provider"},
-          {name:"client",label:"Client"},
-          {name:"scope",label:"Scope of Work"},
-          {name:"fee",label:"Fee"},
-          {name:"timeline",label:"Timeline"},
-          {name:"payment_terms",label:"Payment Terms"}
-        ] 
-      },
-      partnership: { 
-        name: "Partnership Agreement", 
-        icon: "🤜🤛",
-        description: "Business Partnership & Equity",
-        color: "#dc2626",
-        fields: [
-          {name:"partner1",label:"Partner 1"},
-          {name:"partner2",label:"Partner 2"},
-          {name:"business_name",label:"Business Name"},
-          {name:"business_purpose",label:"Business Purpose"},
-          {name:"equity_split",label:"Equity Split %"},
-          {name:"capital_contribution",label:"Capital Contribution"}
-        ] 
-      },
-      lease: { 
-        name: "Lease Agreement", 
-        icon: "🏠",
-        description: "Property Rental & Tenancy",
-        color: "#ea580c",
-        fields: [
-          {name:"landlord",label:"Landlord Name"},
-          {name:"tenant",label:"Tenant Name"},
-          {name:"property_address",label:"Property Address"},
-          {name:"square_footage",label:"Square Footage"},
-          {name:"monthly_rent",label:"Monthly Rent"},
-          {name:"lease_term",label:"Lease Term (years)"},
-          {name:"start_date",label:"Start Date"}
-        ] 
-      },
-      purchase: { 
-        name: "Purchase Agreement", 
-        icon: "💼",
-        description: "Goods & Property Purchase",
-        color: "#0369a1",
-        fields: [
-          {name:"seller",label:"Seller Name"},
-          {name:"buyer",label:"Buyer Name"},
-          {name:"item_description",label:"Item Description"},
-          {name:"purchase_price",label:"Purchase Price"},
-          {name:"closing_date",label:"Closing Date"},
-          {name:"payment_method",label:"Payment Method"},
-          {name:"condition",label:"Condition"}
-        ] 
+    let contractTypes = {};
+    let currentDraft = "";
+
+    const contractTypeEl = document.getElementById('contractType');
+    const fieldsForm = document.getElementById('fieldsForm');
+    const draftOutput = document.getElementById('draftOutput');
+    const msg = document.getElementById('msg');
+    const generateBtn = document.getElementById('generateBtn');
+    const downloadDocxBtn = document.getElementById('downloadDocxBtn');
+    const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+
+    function showMsg(text, type = 'error') {
+      msg.textContent = text;
+      msg.className = 'mb-4 p-3 rounded';
+      if (type === 'success') {
+        msg.classList.add('bg-green-100', 'text-green-800');
+      } else {
+        msg.classList.add('bg-red-100', 'text-red-800');
       }
-    };
+      msg.classList.remove('hidden');
+    }
 
-    let selectedContractType = null;
-    let currentDraft = null;
+    function clearMsg() {
+      msg.classList.add('hidden');
+      msg.textContent = '';
+    }
 
-    function initContractCards() {
-      const grid = document.getElementById("contractGrid");
-      grid.innerHTML = "";
-      Object.entries(contractTypes).forEach(([key, contract]) => {
-        const card = document.createElement("div");
-        card.className = "contract-card";
-        card.innerHTML = `
-          <span class="card-icon">${contract.icon}</span>
-          <div class="card-title">${contract.name}</div>
-          <div class="card-subtitle">${contract.description}</div>
-        `;
-        card.onclick = () => selectContractType(key, contract);
-        grid.appendChild(card);
+    async function loadTypes() {
+      const res = await fetch('/draft/contract_types');
+      const data = await res.json();
+      contractTypes = data.contract_types || {};
+
+      Object.entries(contractTypes).forEach(([key, cfg]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = cfg.name || key;
+        contractTypeEl.appendChild(opt);
       });
     }
 
-    function selectContractType(type, contract) {
-      selectedContractType = type;
-      document.getElementById("contractSelectionPage").style.display = "none";
-      document.getElementById("contractDetailPage").style.display = "block";
-      
-      document.getElementById("detailPageIcon").textContent = contract.icon;
-      document.getElementById("detailPageTitle").textContent = contract.name;
-      
-      renderFields(type);
-      document.getElementById("draftSection").style.display = "none";
-      document.getElementById("freeformForm").reset();
-      
-      window.scrollTo({top: 0, behavior: "smooth"});
-    }
+    function renderFields(typeKey) {
+      fieldsForm.innerHTML = '';
+      if (!typeKey || !contractTypes[typeKey]) return;
 
-    function backToSelection() {
-      document.getElementById("contractSelectionPage").style.display = "block";
-      document.getElementById("contractDetailPage").style.display = "none";
-      document.getElementById("guidedForm").reset();
-      document.getElementById("freeformForm").reset();
-      document.getElementById("draftSection").style.display = "none";
-      selectedContractType = null;
-      window.scrollTo({top: 0, behavior: "smooth"});
-    }
+      const fields = contractTypes[typeKey].fields || [];
+      fields.forEach((f) => {
+        const wrap = document.createElement('div');
+        if ((f.input_type || '').toLowerCase() === 'textarea') {
+          wrap.className = 'md:col-span-2';
+        }
 
-    function renderFields(type) {
-      const container = document.getElementById("fieldsContainer");
-      container.innerHTML = "";
-      contractTypes[type].fields.forEach(field => {
-        const fieldDiv = document.createElement("div");
-        fieldDiv.className = "field-group";
-        fieldDiv.innerHTML = `
-          <label class="form-label">
-            <i class="fas fa-tag" style="color: var(--primary); margin-right: 0.5rem;"></i>${field.label}
-          </label>
-          <input type="text" name="${field.name}" class="form-input" placeholder="Enter ${field.label}" required>
-        `;
-        container.appendChild(fieldDiv);
+        const label = document.createElement('label');
+        label.className = 'block text-sm font-semibold text-gray-700 mb-1';
+        label.textContent = `${f.label}${f.required ? ' *' : ''}`;
+
+        let input;
+        const inputType = (f.input_type || 'text').toLowerCase();
+        if (inputType === 'textarea') {
+          input = document.createElement('textarea');
+          input.rows = 3;
+        } else if (inputType === 'select') {
+          input = document.createElement('select');
+          const first = document.createElement('option');
+          first.value = '';
+          first.textContent = 'Select...';
+          input.appendChild(first);
+          (f.options || []).forEach((o) => {
+            const op = document.createElement('option');
+            op.value = o;
+            op.textContent = o;
+            input.appendChild(op);
+          });
+        } else if (inputType === 'checkbox') {
+          input = document.createElement('input');
+          input.type = 'checkbox';
+          input.value = 'yes';
+        } else {
+          input = document.createElement('input');
+          input.type = inputType === 'number' ? 'number' : 'text';
+        }
+
+        input.name = f.name;
+        if (f.required) input.required = true;
+        if (f.placeholder && inputType !== 'checkbox') input.placeholder = f.placeholder;
+        if (inputType !== 'checkbox') {
+          input.className = 'w-full border rounded-lg px-3 py-2';
+        }
+
+        wrap.appendChild(label);
+        wrap.appendChild(input);
+        fieldsForm.appendChild(wrap);
       });
     }
 
-    function showTab(e, tabName) {
-      e.preventDefault();
-      document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
-      document.getElementById(tabName).classList.add("active");
-      e.target.classList.add("active");
+    function collectFields() {
+      const typeKey = contractTypeEl.value;
+      const cfg = contractTypes[typeKey] || {};
+      const fields = cfg.fields || [];
+      const payload = {};
+
+      for (const f of fields) {
+        const el = fieldsForm.querySelector(`[name="${f.name}"]`);
+        if (!el) continue;
+        const val = el.type === 'checkbox' ? (el.checked ? 'yes' : '') : (el.value || '').trim();
+        payload[f.name] = val;
+      }
+      return payload;
     }
 
-    document.getElementById("guidedForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const formData = new FormData(e.target);
-      const fields = Object.fromEntries(formData);
-      
-      showLoading(true);
+    async function generateDraft() {
+      clearMsg();
+      const typeKey = contractTypeEl.value;
+      if (!typeKey) {
+        showMsg('Please choose an agreement type.');
+        return;
+      }
+
+      const fields = collectFields();
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Generating...';
+
       try {
-        const response = await fetch("/draft", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({contract_type: selectedContractType, fields: fields})
+        const res = await fetch('/draft', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contract_type: typeKey, fields })
         });
-        const result = await response.json();
-        currentDraft = result.draft;
-        displayDraft(currentDraft);
-      } catch (error) {
-        showMessage("Error: " + error, "error");
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          const e = data.error || data.draft || 'Failed to generate draft.';
+          showMsg(e);
+          return;
+        }
+
+        currentDraft = data.draft || '';
+        draftOutput.textContent = currentDraft || 'No draft generated.';
+        downloadDocxBtn.disabled = !currentDraft;
+        downloadPdfBtn.disabled = !currentDraft;
+        showMsg('Draft generated successfully.', 'success');
+      } catch (e) {
+        showMsg('Error generating draft. Please try again.');
       } finally {
-        showLoading(false);
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generate Draft';
       }
-    });
+    }
 
-    document.getElementById("freeformForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const prompt = document.getElementById("promptInput").value;
-      
-      showLoading(true);
-      try {
-        const response = await fetch("/draft", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({prompt: prompt})
-        });
-        const result = await response.json();
-        currentDraft = result.draft;
-        displayDraft(currentDraft);
-      } catch (error) {
-        showMessage("Error: " + error, "error");
-      } finally {
-        showLoading(false);
+    async function downloadFile(kind) {
+      if (!currentDraft) {
+        showMsg('Generate a draft before downloading.');
+        return;
       }
-    });
+      const typeKey = contractTypeEl.value || 'contract';
+      const endpoint = kind === 'pdf' ? '/draft/generate_pdf' : '/draft/download';
 
-    function displayDraft(draft) {
-      document.getElementById("draftOutput").textContent = draft;
-      document.getElementById("draftSection").style.display = "block";
-      document.getElementById("draftOutput").scrollIntoView({behavior: "smooth"});
-    }
-
-    function showLoading(show) {
-      document.getElementById("loading").style.display = show ? "block" : "none";
-    }
-
-    function showMessage(message, type = "success") {
-      const messageDiv = document.getElementById("message");
-      messageDiv.className = type === "success" ? "success-msg" : "error-msg";
-      messageDiv.textContent = message;
-      messageDiv.style.display = "block";
-      setTimeout(() => messageDiv.style.display = "none", 4000);
-    }
-
-    document.getElementById("copyBtn").addEventListener("click", () => {
-      navigator.clipboard.writeText(currentDraft).then(() => {
-        showMessage("✅ Copied to Clipboard!");
-      }).catch(() => {
-        showMessage("Failed to copy", "error");
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ draft: currentDraft, title: typeKey })
       });
-    });
 
-    document.getElementById("downloadBtn").addEventListener("click", async () => {
-      try {
-        const response = await fetch("/draft/download", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({draft: currentDraft, title: "contract"})
-        });
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "contract.docx";
-        a.click();
-        window.URL.revokeObjectURL(url);
-        showMessage("✅ Download started!");
-      } catch (error) {
-        showMessage("Download failed: " + error, "error");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showMsg(data.error || `Failed to download ${kind.toUpperCase()}.`);
+        return;
       }
-    });
 
-    // Initialize on page load
-    initContractCards();
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${typeKey}.${kind === 'pdf' ? 'pdf' : 'docx'}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    }
+
+    contractTypeEl.addEventListener('change', () => renderFields(contractTypeEl.value));
+    generateBtn.addEventListener('click', (e) => { e.preventDefault(); generateDraft(); });
+    downloadDocxBtn.addEventListener('click', () => downloadFile('docx'));
+    downloadPdfBtn.addEventListener('click', () => downloadFile('pdf'));
+
+    loadTypes();
   </script>
 </body>
 </html>
